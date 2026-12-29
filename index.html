@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kennzeichen-Quiz</title>
+<meta name="description" content="Kennzeichen-Quiz für Deutschland: alle Stammkennzeichen, Altkennzeichen, ausgelaufene, Sonder- und Auslandskennzeichen. Allein oder reihum mit mehreren Spielern.">
+<meta name="claude:search" content="Kennzeichen-Quiz für Deutschland: Ein Kfz-Kennzeichen erscheint auf einem realistischen Schild, man rät Stadt, Kreis oder Bundesland. Rund 850 Kürzel: Stammkennzeichen, Altkennzeichen, ausgelaufene Kürzel, Sonderkennzeichen und Nationalitätskennzeichen. Allein oder reihum mit mehreren Spielern an einem Gerät, mit Zuruf-, Auswahl- und Rückwärts-Modus, Lexikon mit Suche und Sammlung, Lobby mit Gruppen und Verlauf. Dunkles Design, auch bekannt als Nummernschild-Raten oder Autokennzeichen-Spiel.">
+<meta name="theme-color" content="#0d1115">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300;8..144,400;8..144,500;8..144,700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Kennzeichen-Quiz: dunkles Material-Design mit hellblauem Akzent. Alles über Variablen steuerbar. */
+:root{
+ --f-ui:'Roboto Flex','Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;
+ --f-plate:'Barlow Semi Condensed','Arial Narrow','Roboto Condensed',sans-serif;
+ --bg:#0d1115;--bg2:#141a20;--card:#1c2329;--card2:#262e35;--line:#323c44;
+ --text:#e7ebef;--muted:#9ba7b1;
+ --primary:#a8c8e8;--on-primary:#0f3550;
+ --good:#7fd89a;--bad:#f4a3a3;--gold:#f0c35a;
+ --inv:#e4e9ed;--on-inv:#192026;--inv-act:#1f5f94;
+ --plate:#f4f4ec;--eu:#0b3a9c;
+ --r-card:28px;--nav-h:64px;
+ color-scheme:dark;
+}
+html[data-theme="light"]{
+ --bg:#f2f5f8;--bg2:#e9eef2;--card:#ffffff;--card2:#e8edf1;--line:#d3dbe1;
+ --text:#171d22;--muted:#5a6772;
+ --good:#1f7a3b;--bad:#b3261e;--gold:#946b00;
+ --inv:#2b343b;--on-inv:#eef2f5;--inv-act:#a8c8e8;
+ color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);font:400 1rem/1.45 var(--f-ui);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 85% -10%,color-mix(in srgb,var(--primary) 16%,transparent),transparent 60%),radial-gradient(90% 50% at -10% 105%,color-mix(in srgb,var(--primary) 10%,transparent),transparent 60%)}
+html[data-glow="0"] body::before{display:none}
+.app{max-width:600px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px calc(var(--nav-h) + 56px + env(safe-area-inset-bottom))}
+body.ingame .app{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.42;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.muted,.meta{color:var(--muted)}
+.meta{font-size:.9rem;margin:8px 0}
+.center{text-align:center}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.big{width:56px;height:56px;stroke-width:1.4}
+
+/* ===== Titel ===== */
+.ptitle{margin:20px 0 18px;display:block}
+.ptitle.row{display:flex;align-items:center;gap:8px}
+.ptitle .pt{min-width:0;flex:1 1 auto;overflow:hidden;transition:opacity .2s,flex-basis .35s}
+.ptitle h1{font:300 clamp(2.5rem,10vw,3.3rem)/1.05 var(--f-ui);letter-spacing:-.015em;margin-top:6px}
+.ptitle p{color:var(--muted);margin-top:6px}
+
+/* ===== Karten ===== */
+.card{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:var(--r-card);padding:18px 20px;margin:0 0 12px}
+button.card.link{transition:background .2s,scale .15s}
+button.card.link:active{scale:.985}
+button.card.link:hover{background:color-mix(in srgb,var(--card) 90%,var(--primary))}
+.chead{display:flex;align-items:flex-start;gap:14px}
+.ico{display:grid;place-items:center;width:46px;height:46px;border-radius:16px;background:var(--card2);color:var(--primary);flex:none}
+.ct{min-width:0;flex:1}
+.ct h2{font:500 1.1rem/1.25 var(--f-ui)}
+.ct p{color:var(--muted);font-size:.9rem;margin-top:2px;overflow-wrap:anywhere}
+.chev{color:var(--muted);display:grid}
+.cbody{margin-top:16px;display:grid;gap:14px}
+.pls{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pl{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--card2);font-size:.9rem}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c,var(--primary));flex:none}
+.dot.big{width:18px;height:18px}
+.sect{font:500 .95rem var(--f-ui);color:var(--muted);margin:22px 4px 10px;letter-spacing:.02em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:0;border-radius:999px;padding:9px 14px;background:var(--card2);color:var(--text);font-size:.9rem;transition:background .2s,color .2s}
+.chip[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
+.fold{padding:0}
+.fold summary{list-style:none;display:flex;align-items:center;gap:14px;padding:18px 20px;cursor:pointer}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary .ct b{display:block;font-weight:500;font-size:1.1rem}
+.fold summary small{color:var(--muted);font-size:.9rem}
+.fold summary .chev{margin-left:auto;transition:rotate .25s}
+.fold[open] summary .chev{rotate:90deg}
+.fold .chips{padding:0 20px 20px;margin:0}
+.hero{background:var(--card);border-radius:var(--r-card);padding:22px 18px 16px;margin:0 0 12px;text-align:center}
+.demo{min-height:0}
+.cap{color:var(--muted);font-size:.9rem;min-height:1.4em}
+
+/* ===== Buttons ===== */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border:0;border-radius:999px;background:var(--card2);color:var(--text);font-weight:500;transition:background .2s,scale .15s,opacity .2s}
+.btn:active:not(:disabled){scale:.97}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.big{width:100%;min-height:56px;font-size:1.05rem}
+.btn.round{width:52px;min-width:52px;padding:0;font-size:1.6rem}
+.btn.ext{border-radius:18px;min-height:56px;padding:0 24px;font-size:1.05rem}
+.btn.bad{background:color-mix(in srgb,var(--bad) 20%,var(--card2));color:var(--bad)}
+.btn.good{background:color-mix(in srgb,var(--good) 24%,var(--card2));color:var(--good)}
+.icbtn{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--text);transition:background .2s}
+.icbtn:hover{background:var(--card2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.btn+.btn,.two+.btn,.btn+.two{margin-top:10px}
+
+/* ===== 3) Magnetischer Button ===== */
+.magnetic{transition:transform .35s cubic-bezier(.2,.9,.3,1.35),background .2s,scale .15s}
+.magnetic.pulled{transition:transform .1s linear,background .2s,scale .15s}
+
+/* ===== 6) Button wird zum Fortschritt ===== */
+.pbtn{overflow:hidden}
+.pbtn .pfill{position:absolute;inset:0;background:color-mix(in srgb,var(--on-primary) 30%,transparent);transform:scaleX(0);transform-origin:left;pointer-events:none}
+.pbtn .lbl,.pbtn .lbl2{transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.pbtn .lbl2{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;opacity:0;transform:translateY(60%)}
+.pbtn.busy .pfill{transform:scaleX(1);transition:transform .76s cubic-bezier(.5,.05,.25,1)}
+.pbtn.busy .lbl{opacity:.55}
+.pbtn.ok .lbl{opacity:0;transform:translateY(-60%)}
+.pbtn.ok .lbl2{opacity:1;transform:none}
+
+/* ===== 2) Gedrückt halten ===== */
+.btn.hold{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;flex-direction:column;gap:0;overflow:hidden}
+.hold .fill{position:absolute;inset:0;background:color-mix(in srgb,var(--bad) 55%,transparent);transform:scaleX(0);transform-origin:left;pointer-events:none}
+.hold.holding .fill{transform:scaleX(1);transition:transform var(--hold,900ms) linear}
+.hold .lbl{position:relative;display:inline-flex;align-items:center;gap:8px}
+.hold .hint{position:relative;font-size:.72rem;font-weight:400;opacity:.75}
+.hold.holding{scale:.97}
+.hold.done{animation:holdok .5s}
+@keyframes holdok{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 60%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+.holdlist{display:grid;gap:10px}
+
+/* ===== Schalter-Zeilen, 1) Toggle squash ===== */
+.swlist{display:grid;gap:4px}
+.swrow{display:flex;align-items:center;gap:14px;width:100%;padding:10px 0;border:0;background:transparent;text-align:left;border-radius:16px}
+.swrow:disabled{opacity:.45}
+.swrow .ico{width:40px;height:40px;border-radius:14px}
+.swt-text{flex:1;min-width:0;display:grid}
+.swt-text b{font-weight:500}
+.swt-text small{color:var(--muted);font-size:.85rem}
+.swt{position:relative;flex:0 0 54px;height:32px;border-radius:16px;border:2px solid var(--muted);background:var(--card2);transition:background .25s,border-color .25s}
+.swt i{position:absolute;top:50%;left:6px;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--muted);transition:transform .38s cubic-bezier(.3,1.6,.5,1),width .22s,height .22s,margin-top .22s,background .25s}
+.swrow[aria-checked="true"] .swt{background:var(--primary);border-color:var(--primary)}
+.swrow[aria-checked="true"] .swt i{transform:translateX(22px);width:24px;height:24px;margin-top:-12px;background:var(--on-primary)}
+.swt i.sq{animation:squash .46s ease-out}
+@keyframes squash{0%{scale:1 1}30%{scale:1.55 .78}65%{scale:.88 1.12}100%{scale:1 1}}
+
+/* ===== 4) Segmente mit gleitender Pille ===== */
+.segc{position:relative;display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--card2);margin:0 0 4px}
+.segc .glide{position:absolute;left:0;top:0;width:0;height:0;border-radius:inherit;background:var(--primary);z-index:0;pointer-events:none;transition:transform .42s cubic-bezier(.34,1.45,.5,1),width .42s cubic-bezier(.34,1.45,.5,1),height .3s}
+.segc .gi{position:relative;z-index:1;flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 12px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:500;font-size:.95rem;transition:color .25s}
+.segc .gi[aria-selected="true"],.segc .gi[aria-checked="true"]{color:var(--on-primary)}
+.segc.grid2{display:grid;grid-template-columns:1fr 1fr;border-radius:26px}
+.segc.grid2 .gi{border-radius:22px}
+.segc.sm .gi{padding:8px 4px;font-size:.88rem}
+.segc.scroll{overflow-x:auto;scrollbar-width:none;margin:0 0 12px}
+.segc.scroll::-webkit-scrollbar{display:none}
+.segc.scroll .gi{flex:0 0 auto;padding:8px 16px}
+.card .segc{margin-bottom:0}
+.card>.segc{margin:14px 0 0}.cbody>.segc{margin:0}
+.card>.segc+.adots,.card>.segc+.swrow{margin-top:14px}
+
+/* ===== Navigation ===== */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:30;pointer-events:none}
+.navwrap{display:flex;justify-content:center;align-items:center;gap:10px;padding:0 12px max(14px,env(safe-area-inset-bottom))}
+.navwrap>*{pointer-events:auto}
+.segc.nav{margin:0;padding:6px;gap:4px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:30px;box-shadow:0 8px 28px #0006,inset 0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent)}
+.segc.nav .gi{flex:none;width:56px;min-height:48px;padding:0;border-radius:22px;color:var(--text)}
+.segc.nav .gi[aria-selected="true"]{color:var(--on-primary)}
+.segc.nav .gi span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.segc.nav .glide{border-radius:22px}
+.navmini{display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:20px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--text);box-shadow:0 8px 28px #0006,inset 0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent)}
+.navmini:active{scale:.94}
+body.ingame #nav{display:none}
+
+/* ===== Eingaben ===== */
+input[type=text],input[type=search],select,textarea{width:100%;background:var(--card2);border:2px solid transparent;border-radius:18px;padding:14px 16px;outline:none;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+textarea{resize:vertical;font:400 .85rem/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:120px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 22px) 52%,calc(100% - 16px) 52%;background-size:6px 6px;background-repeat:no-repeat;margin-bottom:14px}
+.step{display:flex;align-items:center;justify-content:center;gap:22px}
+.stepv{display:grid;text-align:center;min-width:90px}
+.stepv b{font:300 2.6rem/1 var(--f-ui)}
+.stepv span{color:var(--muted);font-size:.85rem}
+.adots{display:flex;gap:12px;justify-content:center;margin-top:16px}
+.adot{width:38px;height:38px;border-radius:50%;border:0;background:var(--a);box-shadow:0 0 0 3px var(--card),0 0 0 5px transparent;transition:box-shadow .2s,scale .2s}
+.adot[aria-checked="true"]{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--text);scale:1.08}
+
+/* ===== Leere Zustände, Lobby ===== */
+.empty{display:grid;justify-items:center;gap:10px;text-align:center;padding:40px 20px 28px;color:var(--muted)}
+.empty h2{font:400 1.5rem/1.2 var(--f-ui);color:var(--text)}
+.empty .ic.big{color:var(--primary);opacity:.8}
+.empty p{max-width:30ch}
+.empty .btn{margin-top:14px}
+.lobbody{margin-top:14px}
+.plist{display:grid;gap:8px;margin-bottom:14px}
+.prow{display:flex;align-items:center;gap:14px;background:var(--card);padding:12px 12px 12px 18px;border-radius:22px;animation:rowin .3s ease both}
+.pm{flex:1;min-width:0;display:grid}
+.pm b{font-weight:500;overflow-wrap:anywhere}
+.pm span{color:var(--muted);font-size:.85rem}
+.glist{display:grid;gap:0;margin-bottom:6px}
+.grow .two{margin-top:14px}
+.grows{gap:6px}
+.grr{display:flex;justify-content:space-between;color:var(--muted)}
+.grr.win{color:var(--gold);font-weight:700}
+.rec{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.rec li,.rrow{display:flex;align-items:center;gap:12px}
+.rk{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--card2);font-weight:700;font-size:.9rem;flex:none}
+.rm{flex:1;min-width:0;display:grid}
+.rm span{color:var(--muted);font-size:.82rem}
+.pts{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+@keyframes rowin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===== 5) Skelett und Übergabe ===== */
+.skel{display:grid;gap:10px}
+.skrow{display:grid;grid-template-columns:64px 1fr 28px;gap:12px;align-items:center;background:var(--card);padding:12px 14px;border-radius:20px}
+.skrow>div{display:grid;gap:8px}
+.sk{display:block;border-radius:10px;background:linear-gradient(90deg,var(--card2) 0%,color-mix(in srgb,var(--card2) 60%,var(--text) 14%) 50%,var(--card2) 100%);background-size:220% 100%;animation:shim 1.15s linear infinite}
+.sk-a{height:34px;border-radius:8px}.sk-b{height:14px;width:62%}.sk-c{height:11px;width:84%}.sk-d{height:24px;width:24px;border-radius:50%}
+@keyframes shim{from{background-position:120% 0}to{background-position:-120% 0}}
+.handed{animation:handin .38s cubic-bezier(.2,.9,.3,1) both}
+@keyframes handin{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+
+/* ===== 8) Suche klappt auf ===== */
+.searchx{position:relative;flex:0 0 48px;height:48px;border-radius:24px;background:var(--card2);overflow:hidden;transition:flex-basis .42s cubic-bezier(.3,1,.4,1)}
+.searchx .icbtn{position:absolute;left:2px;top:2px;z-index:1}
+.searchx input{height:48px;padding:0 16px 0 52px;border-radius:24px;background:transparent;border:0;opacity:0;pointer-events:none;transition:opacity .2s}
+.searchx[data-open="1"]{flex-basis:100%}
+.searchx[data-open="1"] input{opacity:1;pointer-events:auto;transition-delay:.12s}
+.ptitle.row:has(.searchx[data-open="1"]) .pt{flex-basis:0;opacity:0;width:0}
+.ptitle.row:has(.searchx[data-open="1"]){gap:0}
+
+/* ===== Lexikon ===== */
+.collbar{display:grid;gap:8px;margin:0 0 14px;color:var(--muted);font-size:.9rem}
+.collbar b{color:var(--text)}
+.bar{height:6px;border-radius:3px;background:var(--card2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:3px;transition:width .6s cubic-bezier(.3,1,.4,1)}
+.lexbox{display:grid;gap:8px}
+.lexn{margin:0 4px}
+.lex{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;background:var(--card);padding:10px 8px 10px 14px;border-radius:20px}
+.lexm{display:grid;min-width:0}
+.lexm b{font-weight:500;overflow-wrap:anywhere}
+.lexm span{color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
+.lexl{color:var(--muted);font-size:.75rem;text-align:right;max-width:7em}
+.misslist{display:grid;gap:8px}
+.cbody .lex{background:var(--card2)}
+
+/* ===== 10) Flüssiges Herz ===== */
+.heart{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--primary);padding:0}
+.heart svg{width:28px;height:28px;overflow:visible}
+.heart.big svg{width:36px;height:36px}
+.heart .hout{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;opacity:.75}
+.heart .liq{transform:translateY(26px);transition:transform 1s cubic-bezier(.3,.85,.3,1)}
+.heart[aria-pressed="true"] .liq{transform:translateY(-1px)}
+.heart .wv{fill:currentColor;animation:wave 1.5s linear infinite}
+.heart[aria-pressed="true"] .hout{opacity:1}
+.heart.pop svg{animation:hpop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes wave{from{transform:translateX(0)}to{transform:translateX(18px)}}
+@keyframes hpop{0%{scale:1}30%{scale:1.3}60%{scale:.92}100%{scale:1}}
+
+/* ===== Kennzeichen ===== */
+.pw{container-type:inline-size;width:100%;max-width:460px;margin:8px auto 14px;perspective:900px}
+.plate,.oval{transform-style:preserve-3d;will-change:transform}
+.plate{position:relative;display:flex;align-items:center;aspect-ratio:4.73/1;overflow:hidden;background:var(--plate);color:#111;border:.9cqw solid #111;border-radius:2.4cqw;box-shadow:0 .7cqw 0 #0003;padding-right:2cqw;font:700 15cqw/1 var(--f-plate);letter-spacing:.02em;white-space:nowrap}
+.plate::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,#fff7 50%,transparent 62%);pointer-events:none}
+.plate.in,.oval.in{animation:drop .3s ease-out}
+@keyframes drop{from{transform:translateY(-8px) scale(.98)}to{transform:none}}
+.eu{align-self:stretch;width:8.6cqw;margin-right:2cqw;padding:1.2cqw 0;background:var(--eu);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.eu svg{width:5.8cqw;height:5.8cqw}
+.eu b{font:700 3.6cqw/1 var(--f-ui)}
+.seals{display:flex;flex-direction:column;gap:.9cqw;margin:0 1.8cqw}
+.seal{display:block;width:5.6cqw;height:5.6cqw;border-radius:50%}
+.ls{background:radial-gradient(circle,#b8b6ad 0 36%,#e6e5de 38% 60%,#b8b6ad 62% 68%,#f4f4ee 70%)}
+.hu{background:var(--c);box-shadow:inset 0 0 0 .6cqw #fff9}
+.plate.bare .pc{margin-right:3.2cqw}
+.oval{width:46cqw;aspect-ratio:3/2;margin:0 auto;display:grid;place-items:center;background:#fff;color:#111;border:1.4cqw solid #111;border-radius:50%;font:700 17cqw/1 var(--f-plate);letter-spacing:.02em;box-shadow:0 .8cqw 0 #0003}
+.mp{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:3.3em;padding:.12em .55em .12em 1em;background:var(--plate);color:#111;border:2px solid #111;border-radius:6px;font:700 1.1rem/1.2 var(--f-plate);letter-spacing:.04em;overflow:hidden;white-space:nowrap}
+.mp::before{content:"";position:absolute;left:0;top:0;bottom:0;width:.55em;background:var(--eu)}
+.mp.big{font-size:1.55rem}
+.mp.oval-m{background:#fff;border-radius:50%;padding:.12em .75em;min-width:2.9em}
+.mp.oval-m::before{display:none}
+
+/* ===== Spiel ===== */
+.gbar{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
+.gmeta{flex:1;display:grid;line-height:1.25}
+.gmeta span{color:var(--muted);font-size:.85rem}
+.gpts{display:flex;align-items:center;gap:8px;font:500 1.2rem var(--f-ui);color:var(--gold);padding:6px 14px;background:var(--card);border-radius:999px;font-variant-numeric:tabular-nums}
+.prog{height:4px;border-radius:2px;background:var(--card2);overflow:hidden}
+.gbar+.prog i{display:block;height:100%;background:var(--primary);transition:width .4s}
+.turn{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 6px;color:var(--muted)}
+.prompt{display:grid;gap:6px;text-align:center;padding:26px 14px;margin:8px 0 14px;background:var(--card);border-radius:var(--r-card)}
+.prompt b{font:400 2rem/1.15 var(--f-ui);overflow-wrap:anywhere}
+.prompt span{color:var(--muted)}
+.timerblock{display:flex;align-items:center;gap:12px;margin:10px 0 18px}
+.timer{flex:1;height:10px;border-radius:5px;background:var(--card2);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--primary);border-radius:5px;transition:width .1s linear}
+.timer.low i{background:var(--bad)}
+.secs{font:300 2rem/1 var(--f-ui);min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
+.opts{display:grid;gap:10px;margin:8px 0}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:12px 16px;border:0;border-radius:22px;background:var(--card);text-align:left;font-size:1.05rem;transition:background .2s,scale .15s}
+.opt:active:not(.ok):not(.no):not(.dim){scale:.98}
+button.opt:hover{background:color-mix(in srgb,var(--card) 88%,var(--primary))}
+.opt kbd{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--card2);color:var(--muted);font:500 .85rem var(--f-ui);flex:none}
+.opt.ok{background:color-mix(in srgb,var(--good) 26%,var(--card))}
+.opt.no{background:color-mix(in srgb,var(--bad) 26%,var(--card))}
+.opt.dim{opacity:.5}
+.verdict{margin:14px 0 8px;padding:14px 18px;border-radius:20px;font-weight:500;text-align:center}
+.verdict.ok{background:color-mix(in srgb,var(--good) 22%,var(--card));color:var(--good)}
+.verdict.no{background:color-mix(in srgb,var(--bad) 22%,var(--card));color:var(--bad)}
+.answer{margin:12px 0}
+.answer .chead{align-items:flex-start}
+.answer .lab{color:var(--muted);font-size:.85rem}
+.ansn{font:400 1.7rem/1.2 var(--f-ui);margin:4px 0;overflow-wrap:anywhere}
+.ansp{margin:6px 0}
+.pill{display:inline-block;margin-top:12px;padding:5px 14px;border-radius:999px;background:var(--card2);color:var(--muted);font-size:.85rem}
+.handover{display:grid;justify-items:center;gap:8px;text-align:center;padding:36px 0 18px}
+.who{font:300 2.6rem/1.1 var(--f-ui);display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap}
+.board{display:grid;gap:6px;width:100%;margin-top:18px}
+.brow{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:18px;background:var(--card)}
+.brow.on{background:color-mix(in srgb,var(--primary) 20%,var(--card))}
+.bn{flex:1;text-align:left}
+.ranks{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.rrow{background:var(--card);padding:12px 18px;border-radius:22px}
+.badge{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:var(--gold);color:#241a00;font-size:.72rem;font-weight:700}
+.result .who{font-size:2.4rem}
+
+/* ===== Dock ===== */
+.dock{position:sticky;bottom:calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));z-index:20;display:grid;gap:8px;padding:34px 0 4px;margin-top:-10px;background:linear-gradient(transparent,var(--bg) 30px)}
+body.ingame .dock{bottom:max(10px,env(safe-area-inset-bottom))}
+.dock .meta{text-align:center;margin:0}
+.dock .btn+.btn{margin-top:0}
+
+/* ===== Blätter, Menü, Toasts ===== */
+.scrim{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:#0009;animation:fade .2s both}
+.scrim.clear{background:transparent}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{width:100%;max-width:600px;max-height:92dvh;overflow:auto;background:var(--card);border-radius:30px 30px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));display:grid;gap:12px;animation:origin-in .42s cubic-bezier(.2,.9,.3,1.12) both}
+.sheet h2{font:400 1.7rem/1.2 var(--f-ui)}
+.sheet .btn+.btn{margin-top:0}
+.ul{margin:0;padding-left:1.2em;display:grid;gap:6px;color:var(--text)}
+.menu{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom));min-width:264px;padding:8px;border-radius:24px;background:var(--card2);box-shadow:0 14px 40px #0008,inset 0 0 0 1px var(--line);animation:origin-in .3s cubic-bezier(.2,.9,.3,1.25) both}
+.mi{display:flex;align-items:center;gap:14px;width:100%;padding:13px 14px;border:0;border-radius:16px;background:transparent;text-align:left;color:var(--text)}
+.mi:hover{background:color-mix(in srgb,var(--primary) 14%,transparent)}
+.mi .ic{color:var(--primary)}
+@keyframes origin-in{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:none}}
+#toasts{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom));z-index:60;display:grid;justify-items:center;gap:8px;pointer-events:none;padding:0 14px}
+body.ingame #toasts{bottom:calc(96px + env(safe-area-inset-bottom))}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:14px;max-width:min(92vw,460px);padding:12px 12px 12px 20px;border-radius:16px;background:var(--inv);color:var(--on-inv);box-shadow:0 8px 26px #0006;animation:toastin .3s cubic-bezier(.2,.9,.3,1.2) both}
+.toast.out{animation:toastout .22s ease-in both}
+.tbtn{border:0;background:transparent;color:var(--inv-act);font-weight:700;padding:8px 12px;border-radius:12px}
+.tbtn:hover{background:#ffffff1a}
+@keyframes toastin{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastout{to{opacity:0;transform:translateY(8px) scale(.97)}}
+
+@media (min-width:700px){.app{padding-top:28px}.plate,.oval{box-shadow:0 .7cqw 0 #0003}}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+ .heart .wv{animation:none!important}
+}
+
+</style>
+</head>
+<body>
+<div class="app"><main id="view"></main></div>
+<div id="nav"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal"></div>
+<noscript><p style="padding:24px;font-family:sans-serif">Für das Kennzeichen-Quiz wird JavaScript benötigt.</p></noscript>
+<script>
+/* Datenbasis. Quellen: ADAC „Kfz-Kennzeichen“ (Stand Juni 2023), Bundesanzeiger/BMV, Studie Heimatkennzeichen (Hochschule Heilbronn, Stand 1.1.2026).
+   RAW[Bundesland]: s = Stammkennzeichen (CODE|Name|Kreissitz oder =Freitext),
+   a = Alt- und Zusatzkennzeichen (CODE|Name|Stammkürzel[|z]), x = ausgelaufene Kürzel (CODE|Name|heutiges Stammkürzel). */
+const RAW={
+BW:{s:`
+S|Stuttgart|=Landeshauptstadt
+HN|Heilbronn|=Stadt und Landkreis
+KA|Karlsruhe|=Stadt und Landkreis
+MA|Mannheim|=Stadt
+HD|Heidelberg|=Stadt und Rhein-Neckar-Kreis
+PF|Pforzheim|=Stadt und Enzkreis
+FR|Freiburg im Breisgau|=Stadt und Breisgau-Hochschwarzwald
+UL|Ulm|=Stadt und Alb-Donau-Kreis
+BAD|Baden-Baden|=Stadt
+AA|Ostalbkreis|Aalen
+BB|Böblingen|
+BC|Biberach|
+BL|Zollernalbkreis|Balingen
+CW|Calw|
+EM|Emmendingen|
+ES|Esslingen|
+FDS|Freudenstadt|
+FN|Bodenseekreis|Friedrichshafen
+GP|Göppingen|
+HDH|Heidenheim|
+KN|Konstanz|
+KÜN|Hohenlohekreis|Künzelsau
+LB|Ludwigsburg|
+LÖ|Lörrach|
+MOS|Neckar-Odenwald-Kreis|Mosbach
+OG|Ortenaukreis|Offenburg
+RA|Rastatt|
+RT|Reutlingen|
+RV|Ravensburg|
+RW|Rottweil|
+SHA|Schwäbisch Hall|
+SIG|Sigmaringen|
+TBB|Main-Tauber-Kreis|Tauberbischofsheim
+TUT|Tuttlingen|
+TÜ|Tübingen|
+VS|Schwarzwald-Baar-Kreis|Villingen-Schwenningen
+WN|Rems-Murr-Kreis|Waiblingen
+WT|Waldshut|
+`,a:`
+BH|Bühl|RA
+BCH|Buchen|MOS
+GD|Schwäbisch Gmünd|AA
+MGH|Bad Mergentheim|TBB
+NT|Nürtingen|ES
+ÖHR|Öhringen|KÜN
+ÜB|Überlingen|FN
+SÄK|Bad Säckingen|WT
+LEO|Leonberg|BB
+VAI|Vaihingen an der Enz|LB
+WOL|Wolfach|OG
+KEL|Kehl|OG
+LR|Lahr|OG
+BÜS|Büsingen am Hochrhein|KN|z
+CR|Crailsheim|SHA
+WG|Wangen im Allgäu|RV
+BR|Bruchsal|KA
+TT|Tettnang|FN
+HCH|Hechingen|BL
+HOR|Horb am Neckar|FDS
+DS|Donaueschingen|VS
+SLG|Bad Saulgau|SIG
+STO|Stockach|KN
+NEU|Titisee-Neustadt|FR
+MÜL|Müllheim|FR
+SNH|Sinsheim|HD
+`,x:`
+EHI|Ehingen (Donau)|UL
+MÜN|Münsingen|RT
+VL|Villingen|VS
+`},
+BY:{s:`
+A|Augsburg|=Stadt und Landkreis
+AB|Aschaffenburg|=Stadt und Landkreis
+AIC|Aichach-Friedberg|Aichach
+AM|Amberg|=Stadt
+AN|Ansbach|=Stadt und Landkreis
+AÖ|Altötting|
+AS|Amberg-Sulzbach|Amberg
+BA|Bamberg|=Stadt und Landkreis
+BGL|Berchtesgadener Land|Bad Reichenhall
+BT|Bayreuth|=Stadt und Landkreis
+CHA|Cham|
+CO|Coburg|=Stadt und Landkreis
+DAH|Dachau|
+DEG|Deggendorf|
+DGF|Dingolfing-Landau|Dingolfing
+DLG|Dillingen an der Donau|
+DON|Donau-Ries|Donauwörth
+EBE|Ebersberg|
+ED|Erding|
+EI|Eichstätt|
+ER|Erlangen|=Stadt
+ERH|Erlangen-Höchstadt|Herzogenaurach
+FFB|Fürstenfeldbruck|
+FO|Forchheim|
+FRG|Freyung-Grafenau|Freyung
+FS|Freising|
+FÜ|Fürth|=Stadt und Landkreis
+GAP|Garmisch-Partenkirchen|
+GZ|Günzburg|
+HAS|Haßberge|Haßfurt
+HO|Hof|=Stadt und Landkreis
+IN|Ingolstadt|=Stadt
+KC|Kronach|
+KE|Kempten (Allgäu)|=Stadt
+KEH|Kelheim|
+KF|Kaufbeuren|=Stadt
+KG|Bad Kissingen|
+KT|Kitzingen|
+KU|Kulmbach|
+LA|Landshut|=Stadt und Landkreis
+LAU|Nürnberger Land|Lauf an der Pegnitz
+LI|Lindau (Bodensee)|
+LIF|Lichtenfels|
+LL|Landsberg am Lech|
+M|München|=Stadt und Landkreis
+MB|Miesbach|
+MIL|Miltenberg|
+MM|Memmingen|=Stadt
+MN|Unterallgäu|Mindelheim
+MSP|Main-Spessart|Karlstadt
+MÜ|Mühldorf am Inn|
+N|Nürnberg|=Stadt
+ND|Neuburg-Schrobenhausen|Neuburg an der Donau
+NEA|Neustadt/Aisch-Bad Windsheim|Neustadt an der Aisch
+NES|Rhön-Grabfeld|Bad Neustadt an der Saale
+NEW|Neustadt an der Waldnaab|
+NM|Neumarkt in der Oberpfalz|
+NU|Neu-Ulm|
+OA|Oberallgäu|Sonthofen
+OAL|Ostallgäu|Marktoberdorf
+PA|Passau|=Stadt und Landkreis
+PAF|Pfaffenhofen an der Ilm|
+PAN|Rottal-Inn|Pfarrkirchen
+R|Regensburg|=Stadt und Landkreis
+REG|Regen|
+RH|Roth|
+RO|Rosenheim|=Stadt und Landkreis
+SAD|Schwandorf|
+SC|Schwabach|=Stadt
+SR|Straubing|=Stadt und Landkreis Straubing-Bogen
+STA|Starnberg|
+SW|Schweinfurt|=Stadt und Landkreis
+TIR|Tirschenreuth|
+TS|Traunstein|
+TÖL|Bad Tölz-Wolfratshausen|Bad Tölz
+WEN|Weiden in der Oberpfalz|=Stadt
+WM|Weilheim-Schongau|Weilheim
+WUG|Weißenburg-Gunzenhausen|Weißenburg
+WUN|Wunsiedel im Fichtelgebirge|
+WÜ|Würzburg|=Stadt und Landkreis
+`,a:`
+MUC|München (Stadt)|M|z
+MU|München (Landkreis)|M|z
+AIB|Bad Aibling|RO
+BGD|Berchtesgaden|BGL
+BOG|Bogen|SR
+BUL|Burglengenfeld|SAD
+DKB|Dinkelsbühl|AN
+EG|Eggenfelden|PAN
+FDB|Friedberg (Bayern)|AIC
+FEU|Feuchtwangen|AN
+FÜS|Füssen|OAL
+GUN|Gunzenhausen|WUG
+HEB|Hersbruck|LAU
+KÖZ|Kötzting|CHA
+KEM|Kemnath|TIR
+KRU|Krumbach|GZ
+LF|Laufen|BGL
+MÜB|Münchberg|HO
+NAB|Nabburg|SAD
+NEN|Neunburg vorm Wald|SAD
+PEG|Pegnitz|BT
+REH|Rehau|HO
+ROD|Roding|CHA
+ROT|Rothenburg ob der Tauber|AN
+SEF|Scheinfeld|NEA
+SOB|Schrobenhausen|ND
+SUL|Sulzbach-Rosenberg|AS
+VIB|Vilsbiburg|LA
+WOR|Wolfratshausen|TÖL
+WS|Wasserburg am Inn|RO
+NÖ|Nördlingen|DON
+LAN|Landau an der Isar|DGF
+ILL|Illertissen|NU
+MOD|Marktoberdorf|OAL
+WER|Wertingen|DLG
+MAI|Mainburg|KEH
+OBB|Obernburg am Main|MIL
+ALZ|Alzenau|AB
+SOG|Schongau|WM
+WOS|Wolfstein|FRG
+HÖS|Höchstadt an der Aisch|ERH
+GRA|Grafenau|FRG
+SMÜ|Schwabmünchen|A
+OCH|Ochsenfurt|WÜ
+MAK|Marktredwitz|WUN
+STE|Staffelstein|LIF
+HIP|Hilpoltstein|RH
+SEL|Selb|WUN
+VIT|Viechtach|REG
+EBN|Ebern|HAS
+GEO|Gerolzhofen|SW
+ROL|Rottenburg an der Laaber|LA
+VOH|Vohenstrauß|NEW
+ESB|Eschenbach in der Oberpfalz|NEW
+UFF|Uffenheim|NEA
+RID|Riedenburg|KEH
+HAB|Hammelburg|KG
+KÖN|Bad Königshofen|NES
+OVI|Oberviechtach|SAD
+PAR|Parsberg|NM
+NAI|Naila|HO
+MET|Mellrichstadt|NES
+BRK|Bad Brückenau|KG
+REI|Bad Reichenhall|BGL
+EBS|Ebermannstadt|FO
+WÜM|Waldmünchen|CHA
+HOH|Hofheim in Unterfranken|HAS
+NEC|Neustadt bei Coburg|CO
+MAL|Mallersdorf|SR
+SAN|Stadtsteinach|KC
+GRI|Bad Griesbach im Rottal|PA
+`,x:`
+BEI|Beilngries|EI
+EIH|Eichstätt (Stadt)|EI
+GEM|Gmünden am Main|MSP
+KAR|Karlstadt|MSP
+LOH|Lohr am Main|MSP
+MAR|Marktheidenfeld|MSP
+SF|Sonthofen|OA
+VOF|Vilshofen|PA
+WEG|Wegscheid|PA
+`},
+BE:{s:`
+B|Berlin|=Bundeshauptstadt
+`},
+BB:{s:`
+P|Potsdam|=Landeshauptstadt
+BRB|Brandenburg an der Havel|=Stadt
+CB|Cottbus|=Stadt
+FF|Frankfurt (Oder)|=Stadt
+BAR|Barnim|Eberswalde
+EE|Elbe-Elster|Herzberg
+HVL|Havelland|Rathenow
+LDS|Dahme-Spreewald|Lübben
+LOS|Oder-Spree|Beeskow
+MOL|Märkisch-Oderland|Seelow
+OHV|Oberhavel|Oranienburg
+OPR|Ostprignitz-Ruppin|Neuruppin
+OSL|Oberspreewald-Lausitz|Senftenberg
+PM|Potsdam-Mittelmark|Bad Belzig
+PR|Prignitz|Perleberg
+SPN|Spree-Neiße|Forst
+TF|Teltow-Fläming|Luckenwalde
+UM|Uckermark|Prenzlau
+`,a:`
+CA|Calau|OSL
+SFB|Senftenberg|OSL
+ANG|Angermünde|UM
+FW|Fürstenwalde|LOS
+EH|Eisenhüttenstadt|LOS
+FI|Finsterwalde|EE
+FOR|Forst|SPN
+NP|Neuruppin|OPR
+RN|Rathenow|HVL
+NAU|Nauen|HVL
+EW|Eberswalde|BAR
+SRB|Strausberg|MOL
+KW|Königs Wusterhausen|LDS
+LUK|Luckenwalde|TF
+JB|Jüterbog|TF
+BER|Bernau|BAR
+SEE|Seelow|MOL
+LN|Lübben|LDS
+SPB|Spremberg|SPN
+FRW|Bad Freienwalde|MOL
+LC|Luckau|LDS
+WK|Wittstock|OPR
+PZ|Prenzlau|UM
+KY|Kyritz|OPR
+SDT|Schwedt/Oder|UM
+BSK|Beeskow|LOS
+TP|Templin|UM
+GUB|Guben|SPN
+LIB|Bad Liebenwerda|EE
+ZS|Zossen|TF
+BEL|Belzig|PM
+`,x:`
+GRS|Gransee|OHV
+OR|Oranienburg|OHV
+PER|Perleberg|PR
+PK|Pritzwalk|PR
+`},
+HB:{s:`
+HB|Bremen|=Stadt
+BHV|Bremerhaven|=Stadt
+`},
+HH:{s:`
+HH|Hamburg|=Freie und Hansestadt
+`},
+HE:{s:`
+F|Frankfurt am Main|=Stadt
+WI|Wiesbaden|=Landeshauptstadt
+KS|Kassel|=Stadt und Landkreis
+OF|Offenbach|=Stadt und Landkreis
+DA|Darmstadt|=Stadt und Landkreis Darmstadt-Dieburg
+ERB|Odenwaldkreis|Erbach
+ESW|Werra-Meißner-Kreis|Eschwege
+FB|Wetteraukreis|Friedberg
+FD|Fulda|
+GG|Groß-Gerau|
+GI|Gießen|
+HEF|Hersfeld-Rotenburg|Bad Hersfeld
+HG|Hochtaunuskreis|Bad Homburg
+HP|Bergstraße|Heppenheim
+HR|Schwalm-Eder-Kreis|Homberg (Efze)
+KB|Waldeck-Frankenberg|Korbach
+LDK|Lahn-Dill-Kreis|Wetzlar
+LM|Limburg-Weilburg|Limburg
+MKK|Main-Kinzig-Kreis|Gelnhausen
+MR|Marburg-Biedenkopf|Marburg
+MTK|Main-Taunus-Kreis|Hofheim am Taunus
+RÜD|Rheingau-Taunus-Kreis|Bad Schwalbach
+VB|Vogelsbergkreis|Lauterbach
+`,a:`
+HU|Hanau|MKK
+GN|Gelnhausen|MKK
+SLÜ|Schlüchtern|MKK
+HOG|Hofgeismar|KS
+WIZ|Witzenhausen|ESW
+FKB|Frankenberg (Eder)|KB
+DI|Dieburg|DA
+WZ|Wetzlar|LDK
+SWA|Bad Schwalbach|RÜD
+DIL|Dillenburg|LDK
+WA|Waldeck|KB
+FZ|Fritzlar-Homberg|HR
+WEL|Weilburg|LM
+BÜD|Büdingen|FB
+ROF|Rotenburg an der Fulda|HEF
+MEG|Melsungen|HR
+WOH|Wolfhagen|KS
+BID|Biedenkopf|MR
+USI|Usingen|HG
+ZIG|Ziegenhain|HR
+`,x:`
+ALS|Alsfeld|VB
+FH|Frankfurt-Höchst|MTK
+HÜN|Hünfeld|FD
+LAT|Lauterbach|VB
+`},
+MV:{s:`
+HRO|Rostock|=Hansestadt
+SN|Schwerin|=Landeshauptstadt
+LRO|Landkreis Rostock|Güstrow
+LUP|Ludwigslust-Parchim|Parchim
+MSE|Mecklenburgische Seenplatte|Neubrandenburg
+NWM|Nordwestmecklenburg|=Kreisverwaltung in Grevesmühlen
+VG|Vorpommern-Greifswald|Greifswald
+VR|Vorpommern-Rügen|Stralsund
+`,a:`
+HGW|Greifswald|VG
+HST|Stralsund|VR
+BÜZ|Bützow|LRO
+DBR|Bad Doberan|LRO
+GÜ|Güstrow|LRO
+ROS|Rostock (Landkreis)|LRO
+TET|Teterow|LRO
+HGN|Hagenow|LUP
+LBZ|Lübz|LUP
+LWL|Ludwigslust|LUP
+PCH|Parchim|LUP
+STB|Sternberg|LUP
+AT|Altentreptow|MSE
+DM|Demmin|MSE
+MC|Malchin|MSE
+MST|Mecklenburg-Strelitz|MSE
+MÜR|Müritz|MSE
+NB|Neubrandenburg|MSE
+NZ|Neustrelitz|MSE
+RM|Röbel/Müritz|MSE
+WRN|Waren (Müritz)|MSE
+GDB|Gadebusch|NWM
+GVM|Grevesmühlen|NWM
+HWI|Wismar (Hansestadt)|NWM
+WIS|Wismar (Landkreis)|NWM
+ANK|Anklam|VG
+GW|Greifswald (Landkreis)|VG
+PW|Pasewalk|VG
+SBG|Strasburg (Uckermark)|VG
+UEM|Ueckermünde|VG
+WLG|Wolgast|VG
+GMN|Grimmen|VR
+NVP|Nordvorpommern|VR
+RDG|Ribnitz-Damgarten|VR
+RÜG|Rügen|VR
+OVP|Ostvorpommern|VG
+UER|Uecker-Randow|VG
+`},
+NI:{s:`
+H|Region Hannover|=Landeshauptstadt Hannover und Umland
+BS|Braunschweig|=Stadt
+DEL|Delmenhorst|=Stadt
+EMD|Emden|=Stadt
+OL|Oldenburg|=Stadt und Landkreis
+OS|Osnabrück|=Stadt und Landkreis
+SZ|Salzgitter|=Stadt
+WHV|Wilhelmshaven|=Stadt
+WOB|Wolfsburg|=Stadt
+WST|Ammerland|Westerstede
+AUR|Aurich|
+BRA|Wesermarsch|Brake
+CE|Celle|
+CLP|Cloppenburg|
+CUX|Cuxhaven|
+DAN|Lüchow-Dannenberg|Lüchow
+DH|Diepholz|
+EL|Emsland|Meppen
+FRI|Friesland|Jever
+GF|Gifhorn|
+GS|Goslar|
+GÖ|Göttingen|=Stadt und Landkreis
+HE|Helmstedt|
+HI|Hildesheim|
+HK|Heidekreis|Bad Fallingbostel
+HM|Hameln-Pyrmont|Hameln
+HOL|Holzminden|
+LER|Leer|
+LG|Lüneburg|
+NI|Nienburg (Weser)|
+NOH|Grafschaft Bentheim|Nordhorn
+NOM|Northeim|
+OHZ|Osterholz|Osterholz-Scharmbeck
+PE|Peine|
+ROW|Rotenburg (Wümme)|
+SHG|Schaumburg|Stadthagen
+STD|Stade|
+UE|Uelzen|
+VEC|Vechta|
+VER|Verden|
+WF|Wolfenbüttel|
+WL|Harburg|Winsen (Luhe)
+WTM|Wittmund|
+`,a:`
+OHA|Osterode am Harz|GÖ
+EIN|Einbeck|NOM
+NOR|Norden|AUR
+BRV|Bremervörde|ROW
+RI|Rinteln|SHG
+SY|Syke|DH
+ALF|Alfeld (Leine)|HI
+MEL|Melle|OS
+HMÜ|Hannoversch Münden|GÖ
+BSB|Bersenbrück|OS
+DUD|Duderstadt|GÖ
+WTL|Wittlage|OS
+GAN|Bad Gandersheim|NOM
+CLZ|Clausthal-Zellerfeld|GS
+BRL|Braunlage|GS
+`,x:`
+ASD|Aschendorf-Hümmling|EL
+BU|Burgdorf|H
+FAL|Fallingbostel|HK
+JEV|Jever|FRI
+LIN|Lingen (Ems)|EL
+MEP|Meppen|EL
+NRÜ|Neustadt am Rübenberge|H
+OTT|Otterndorf|CUX
+SFA|Soltau-Fallingbostel|HK
+SOL|Soltau|HK
+SPR|Springe|H
+STH|Stadthagen (Schaumburg-Lippe)|SHG
+WEM|Wesermünde|CUX
+`},
+NW:{s:`
+D|Düsseldorf|=Landeshauptstadt
+K|Köln|=Stadt
+BI|Bielefeld|=Stadt
+BN|Bonn|=Stadt
+BO|Bochum|=Stadt
+BOT|Bottrop|=Stadt
+DO|Dortmund|=Stadt
+DU|Duisburg|=Stadt
+E|Essen|=Stadt
+GE|Gelsenkirchen|=Stadt
+HA|Hagen|=Stadt
+HAM|Hamm|=Stadt
+HER|Herne|=Stadt
+KR|Krefeld|=Stadt
+LEV|Leverkusen|=Stadt
+MG|Mönchengladbach|=Stadt
+MH|Mülheim an der Ruhr|=Stadt
+MS|Münster|=Stadt
+OB|Oberhausen|=Stadt
+RS|Remscheid|=Stadt
+SG|Solingen|=Stadt
+W|Wuppertal|=Stadt
+AC|Städteregion Aachen|Aachen
+BM|Rhein-Erft-Kreis|Bergheim
+BOR|Borken|
+COE|Coesfeld|
+DN|Düren|
+EN|Ennepe-Ruhr-Kreis|Schwelm
+EU|Euskirchen|
+GL|Rheinisch-Bergischer Kreis|Bergisch Gladbach
+GM|Oberbergischer Kreis|Gummersbach
+GT|Gütersloh|
+HF|Herford|
+HS|Heinsberg|
+HSK|Hochsauerlandkreis|Meschede
+HX|Höxter|
+KLE|Kleve|
+LIP|Lippe|Detmold
+ME|Mettmann|
+MI|Minden-Lübbecke|Minden
+MK|Märkischer Kreis|Lüdenscheid
+NE|Rhein-Kreis Neuss|Neuss
+OE|Olpe|
+PB|Paderborn|
+RE|Recklinghausen|
+SI|Siegen-Wittgenstein|Siegen
+SO|Soest|
+ST|Steinfurt|
+SU|Rhein-Sieg-Kreis|Siegburg
+UN|Unna|
+VIE|Viersen|
+WAF|Warendorf|
+WES|Wesel|
+`,a:`
+WAT|Wattenscheid|BO
+WIT|Witten|EN
+CAS|Castrop-Rauxel|RE
+GLA|Gladbeck|RE
+BÜR|Büren|PB
+AH|Ahaus|BOR
+LH|Lüdinghausen|COE
+MO|Moers|WES
+KK|Kempen-Krefeld|VIE
+TE|Tecklenburg|ST
+LP|Lippstadt|SO
+BOH|Bocholt|BOR
+GEL|Geldern|KLE
+DIN|Dinslaken|WES
+GV|Grevenbroich|NE
+BF|Burgsteinfurt|ST
+JÜL|Jülich|DN
+LÜN|Lünen|UN
+MON|Monschau|AC
+SLE|Schleiden|EU
+ERK|Erkelenz|HS
+GK|Geilenkirchen-Heinsberg|HS
+WAN|Wanne-Eickel|HER
+OP|Opladen|LEV
+BLB|Bad Berleburg|SI
+WAR|Warburg|HX
+LK|Lübbecke|MI
+DT|Detmold|LIP
+LE|Lemgo|LIP
+BE|Beckum|WAF
+`,x:`
+AL|Altena|MK
+AR|Arnsberg|HSK
+BRI|Brilon|HSK
+HW|Halle (Westfalen)|GT
+IS|Iserlohn|MK
+LS|Lüdenscheid (Landkreis)|MK
+LÜD|Lüdenscheid (Stadt)|MK
+MES|Meschede|HSK
+RY|Rheydt|MG
+WD|Wiedenbrück|GT
+`},
+RP:{s:`
+MZ|Mainz|=Landeshauptstadt und Landkreis Mainz-Bingen
+FT|Frankenthal (Pfalz)|=Stadt
+KL|Kaiserslautern|=Stadt und Landkreis
+KO|Koblenz|=Stadt
+LD|Landau in der Pfalz|=Stadt
+LU|Ludwigshafen am Rhein|=Stadt
+NW|Neustadt an der Weinstraße|=Stadt
+PS|Pirmasens|=Stadt und Landkreis Südwestpfalz
+SP|Speyer|=Stadt
+TR|Trier|=Stadt und Landkreis Trier-Saarburg
+WO|Worms|=Stadt
+ZW|Zweibrücken|=Stadt
+AK|Altenkirchen (Westerwald)|
+AW|Ahrweiler|Bad Neuenahr-Ahrweiler
+AZ|Alzey-Worms|Alzey
+BIR|Birkenfeld|
+BIT|Eifelkreis Bitburg-Prüm|Bitburg
+COC|Cochem-Zell|Cochem
+DAU|Vulkaneifel|Daun
+DÜW|Bad Dürkheim|
+EMS|Rhein-Lahn-Kreis|Bad Ems
+GER|Germersheim|
+KH|Bad Kreuznach|
+KIB|Donnersbergkreis|Kirchheimbolanden
+KUS|Kusel|
+MYK|Mayen-Koblenz|Koblenz
+NR|Neuwied|
+RP|Rhein-Pfalz-Kreis|Ludwigshafen
+SIM|Rhein-Hunsrück-Kreis|Simmern
+SÜW|Südliche Weinstraße|Landau
+WIL|Bernkastel-Wittlich|Wittlich
+WW|Westerwaldkreis|Montabaur
+`,a:`
+DIZ|Diez|EMS
+BIN|Bingen am Rhein|MZ
+ROK|Rockenhausen|KIB
+MY|Mayen|MYK
+BKS|Bernkastel-Kues|WIL
+PRÜ|Prüm|BIT
+SAB|Saarburg|TR
+GOA|Sankt Goar|SIM
+ZEL|Zell (Mosel)|COC
+GOH|St. Goarshausen|EMS
+`,x:`
+BZA|Bergzabern|SÜW
+MT|Montabaur|WW
+WEB|Westerburg|WW
+`},
+SL:{s:`
+SB|Saarbrücken|=Regionalverband Saarbrücken
+HOM|Saarpfalz-Kreis|Homburg
+MZG|Merzig-Wadern|Merzig
+NK|Neunkirchen|
+SLS|Saarlouis|
+WND|St. Wendel|
+`,a:`
+OTW|Ottweiler|NK
+IGB|St. Ingbert|SB
+VK|Völklingen|SB
+`},
+SN:{s:`
+C|Chemnitz|=Stadt
+DD|Dresden|=Landeshauptstadt
+L|Leipzig|=Stadt und Landkreis
+BZ|Bautzen|
+ERZ|Erzgebirgskreis|Annaberg-Buchholz
+FG|Mittelsachsen|Freiberg
+GR|Görlitz|
+MEI|Meißen|
+PIR|Sächsische Schweiz-Osterzgebirge|Pirna
+TDO|Nordsachsen|Torgau
+V|Vogtlandkreis|Plauen
+Z|Zwickau|
+`,a:`
+BIW|Bischofswerda|BZ
+HY|Hoyerswerda|BZ
+KM|Kamenz|BZ
+ANA|Annaberg|ERZ
+ASZ|Aue-Schwarzenberg|ERZ
+AU|Aue|ERZ
+MAB|Marienberg|ERZ
+MEK|Mittlerer Erzgebirgskreis|ERZ
+STL|Stollberg|ERZ
+SZB|Schwarzenberg|ERZ
+ZP|Zschopau|ERZ
+BED|Brand-Erbisdorf|FG
+DL|Döbeln|FG
+FLÖ|Flöha|FG
+HC|Hainichen|FG
+MW|Mittweida|FG
+RL|Rochlitz|FG
+LÖB|Löbau|GR
+NOL|Niederschlesischer Oberlausitzkreis|GR
+NY|Niesky|GR
+WSW|Weißwasser|GR
+ZI|Zittau|GR
+BNA|Borna|L
+GHA|Geithain|L
+GRM|Grimma|L
+MTL|Muldental|L
+WUR|Wurzen|L
+GRH|Großenhain|MEI
+RG|Riesa-Großenhain|MEI
+RIE|Riesa|MEI
+DW|Dippoldiswalde|PIR
+FTL|Freital|PIR
+SEB|Sebnitz|PIR
+DZ|Delitzsch|TDO
+EB|Eilenburg|TDO
+OZ|Oschatz|TDO
+TO|Torgau-Oschatz|TDO
+TG|Torgau|TDO
+AE|Auerbach (Vogtland)|V
+OVL|Oberes Vogtland|V
+PL|Plauen|V
+RC|Reichenbach (Vogtland)|V
+GC|Glauchau|Z
+HOT|Hohenstein-Ernstthal|Z
+WDA|Werdau|Z
+`},
+ST:{s:`
+MD|Magdeburg|=Landeshauptstadt
+HAL|Halle (Saale)|=Stadt
+DE|Dessau-Roßlau|=Stadt
+SAW|Altmarkkreis Salzwedel|Salzwedel
+ABI|Anhalt-Bitterfeld|Köthen
+BK|Börde|Haldensleben
+BLK|Burgenlandkreis|Naumburg
+HZ|Harz|Halberstadt
+JL|Jerichower Land|Burg
+MSH|Mansfeld-Südharz|Sangerhausen
+SDL|Stendal|
+SK|Saalekreis|Merseburg
+SLK|Salzlandkreis|Bernburg
+WB|Wittenberg|Lutherstadt Wittenberg
+`,a:`
+GA|Gardelegen|SAW
+AZE|Anhalt-Zerbst|ABI
+BTF|Bitterfeld|ABI
+KÖT|Köthen|ABI
+HDL|Haldensleben|BK
+NMB|Naumburg|BLK
+WSF|Weißenfels|BLK
+ZZ|Zeitz|BLK
+HBS|Halberstadt|HZ
+QLB|Quedlinburg|HZ
+WR|Wernigerode|HZ
+BRG|Burg|JL
+GNT|Genthin|JL
+EIL|Eisleben|MSH
+HET|Hettstedt|MSH
+ML|Mansfelder Land|MSH
+SGH|Sangerhausen|MSH
+MQ|Merseburg-Querfurt|SK
+ASL|Aschersleben-Staßfurt|SLK
+BBG|Bernburg|SLK
+SFT|Staßfurt|SLK
+GHC|Gräfenhainichen|WB
+OK|Ohrekreis|BK
+SBK|Schönebeck|SLK
+MER|Merseburg|SK
+BÖ|Bördekreis|BK
+ZE|Zerbst|ABI
+OC|Oschersleben|BK
+HV|Havelberg|SDL
+JE|Jessen|WB
+OBG|Osterburg|SDL
+QFT|Querfurt|SK
+HHM|Hohenmölsen|BLK
+WMS|Wolmirstedt|BK
+KLZ|Klötze|SAW
+NEB|Nebra|BLK
+RSL|Roßlau|DE
+WZL|Wanzleben|BK
+`},
+SH:{s:`
+KI|Kiel|=Landeshauptstadt
+FL|Flensburg|=Stadt
+HL|Lübeck|=Hansestadt
+NMS|Neumünster|=Stadt
+HEI|Dithmarschen|Heide
+IZ|Steinburg|Itzehoe
+NF|Nordfriesland|Husum
+OD|Stormarn|Bad Oldesloe
+OH|Ostholstein|Eutin
+PI|Pinneberg|
+PLÖ|Plön|
+RD|Rendsburg-Eckernförde|Rendsburg
+RZ|Herzogtum Lauenburg|Ratzeburg
+SE|Segeberg|Bad Segeberg
+SL|Schleswig-Flensburg|Schleswig
+`,a:`
+ECK|Eckernförde|RD
+MED|Meldorf (Süderdithmarschen)|HEI
+`,x:`
+EUT|Eutin|OH
+HUS|Husum|NF
+NIB|Niebüll (Südtondern)|NF
+OLD|Oldenburg in Holstein|OH
+TÖN|Tönning (Eiderstedt)|NF
+`},
+TH:{s:`
+EF|Erfurt|=Landeshauptstadt
+G|Gera|=Stadt
+J|Jena|=Stadt
+SHL|Suhl|=Stadt
+WE|Weimar|=Stadt
+ABG|Altenburger Land|Altenburg
+AP|Weimarer Land|Apolda
+EIC|Eichsfeld|Heilbad Heiligenstadt
+GRZ|Greiz|
+GTH|Gotha|
+HBN|Hildburghausen|
+IK|Ilm-Kreis|Arnstadt
+KYF|Kyffhäuserkreis|Sondershausen
+NDH|Nordhausen|
+SHK|Saale-Holzland-Kreis|Eisenberg
+SLF|Saalfeld-Rudolstadt|Saalfeld
+SM|Schmalkalden-Meiningen|Meiningen
+SOK|Saale-Orla-Kreis|Schleiz
+SON|Sonneberg|
+SÖM|Sömmerda|
+UH|Unstrut-Hainich-Kreis|Mühlhausen
+WAK|Wartburgkreis|Bad Salzungen
+`,a:`
+EA|Eisenach|WAK
+SLZ|Bad Salzungen|WAK
+ART|Artern|KYF
+ARN|Arnstadt|IK
+EIS|Eisenberg|SHK
+LBS|Lobenstein|SOK
+PN|Pößneck|SOK
+SCZ|Schleiz|SOK
+MGN|Meiningen|SM
+MHL|Mühlhausen|UH
+LSZ|Bad Langensalza|UH
+RU|Rudolstadt|SLF
+WBS|Worbis|EIC
+ZR|Zeulenroda|GRZ
+IL|Ilmenau|IK
+SDH|Sondershausen|KYF
+SLN|Schmölln|ABG
+HIG|Heiligenstadt|EIC
+APD|Apolda|AP
+NH|Neuhaus am Rennweg|SON
+SRO|Stadtroda|SHK
+`,x:`
+ESA|Eisenach (Landkreis)|WAK
+`}
+};
+/* Sonderkennzeichen: CODE|Wer|Bundesland (leer = Bund) */
+const SONDER=`
+BD|Bundestag, Bundesrat, Bundespräsidialamt, Bundesregierung, Bundesverfassungsgericht|
+BP|Bundespolizei|
+BW|Wasserstraßen- und Schifffahrtsverwaltung des Bundes|
+THW|Technisches Hilfswerk|
+0|Diplomatisches Corps|
+X|Bundeswehrfahrzeuge der NATO-Hauptquartiere|
+Y|Bundeswehr|
+BBL|Landesregierung und Landtag Brandenburg|BB
+BWL|Landesregierung und Landtag Baden-Württemberg|BW
+BYL|Landesregierung und Landtag Bayern|BY
+HEL|Landesregierung und Landtag Hessen|HE
+LSA|Landesregierung und Landtag Sachsen-Anhalt|ST
+LSN|Landesregierung und Landtag Sachsen|SN
+MVL|Landesregierung und Landtag Mecklenburg-Vorpommern|MV
+NL|Landesregierung und Landtag Niedersachsen|NI
+NRW|Landesregierung und Landtag Nordrhein-Westfalen|NW
+RPL|Landesregierung und Landtag Rheinland-Pfalz|RP
+SAL|Landesregierung und Landtag Saarland|SL
+THL|Landesregierung und Landtag Thüringen|TH
+`;
+/* Nationalitätskennzeichen: CODE|Land|e (e = bekannt) */
+const INTL=`
+A|Österreich|e
+AL|Albanien|
+AM|Armenien|
+AND|Andorra|
+AZ|Aserbaidschan|
+B|Belgien|e
+BG|Bulgarien|e
+BIH|Bosnien-Herzegowina|
+BY|Belarus (Weißrussland)|
+CH|Schweiz|e
+CY|Zypern|
+CZ|Tschechische Republik|e
+D|Deutschland|e
+DK|Dänemark|e
+DZ|Algerien|
+E|Spanien|e
+EST|Estland|
+F|Frankreich|e
+FIN|Finnland|e
+FL|Liechtenstein|
+FO|Färöer|
+GB|Großbritannien|e
+GBA|Alderney|
+GBG|Guernsey|
+GBJ|Jersey|
+GBM|Insel Man|
+GBZ|Gibraltar|
+GE|Georgien|
+GR|Griechenland|e
+H|Ungarn|e
+HR|Kroatien|e
+I|Italien|e
+IL|Israel|
+IRL|Irland|e
+IS|Island|
+KZ|Kasachstan|
+L|Luxemburg|e
+LT|Litauen|
+LV|Lettland|
+M|Malta|
+MA|Marokko|
+MC|Monaco|
+MD|Moldau|
+MNE|Montenegro|
+N|Norwegen|e
+NL|Niederlande|e
+NMK|Nordmazedonien|
+P|Portugal|e
+PL|Polen|e
+RKS|Kosovo|
+RO|Rumänien|e
+RSM|San Marino|
+RUS|Russland|
+S|Schweden|e
+SK|Slowakische Republik|e
+SLO|Slowenien|e
+SRB|Serbien|
+TN|Tunesien|
+TR|Türkei|e
+UA|Ukraine|
+UK|Vereinigtes Königreich|
+V|Vatikanstadt|
+`;
+/* Kürzel, die zusätzlich für etwas anderes stehen */
+const ALSO={"BK":"Backnang (Baden-Württemberg)","HZ":"Herzberg (Brandenburg, ausgelaufen)","L":"Lahn-Dill-Kreis · Wetzlar (Hessen, ausgelaufen)"};
+
+/* ===== Kennzeichen-Quiz: Kernlogik (ohne DOM) ===== */
+const LAND={BW:'Baden-Württemberg',BY:'Bayern',BE:'Berlin',BB:'Brandenburg',HB:'Bremen',HH:'Hamburg',HE:'Hessen',MV:'Mecklenburg-Vorpommern',NI:'Niedersachsen',NW:'Nordrhein-Westfalen',RP:'Rheinland-Pfalz',SL:'Saarland',SN:'Sachsen',ST:'Sachsen-Anhalt',SH:'Schleswig-Holstein',TH:'Thüringen'};
+const LAND_KEYS=Object.keys(LAND);
+const COLORS=['#e4572e','#2e86ab','#e0a100','#3bb273','#9b5de5','#e0479e','#00a6a6','#7a8b99'];
+const MAXP=8,MAXG=12;
+const EASY=new Set('HH HB DD KS MZ WI KI HL HRO SN OL OS BI BN BO DO DU GE MS KR MG HA LEV SB TR KO FR HD KA MA UL PF BS WOB HI GÖ MD HAL EF CB FF IN RO AB BA BT WÜ ER FÜ PA AN KE FL OF DA GI FD LU WO SG RS HAM BOT OB MH BHV NMS GAP FN KN BAD'.split(' '));
+const MODES=[
+ {id:'say',t:'Zuruf',s:'Zuruf',d:'Das Schild erscheint, ihr ratet laut. Danach deckt die App auf und ihr bewertet selbst.'},
+ {id:'ort',t:'Auswahl: Ort',s:'Ort wählen',d:'Vier Antworten, die App wertet automatisch. Schnell antworten bringt mehr Punkte.'},
+ {id:'land',t:'Auswahl: Bundesland',s:'Land wählen',d:'Zu welchem Bundesland gehört das Kennzeichen? Nur Kürzel mit Bundesland.'},
+ {id:'rev',t:'Rückwärts',s:'Rückwärts',d:'Ein Ort oder Land wird genannt, du findest das passende Kürzel.'}
+];
+const DIFFS=[
+ {id:'easy',t:'Fahranfänger',d:'Großstädte und bekannte Kürzel'},
+ {id:'normal',t:'Autofahrer',d:'Alle Kreise und kreisfreien Städte'}
+];
+const CATS=[
+ {id:'s',t:'Stammkennzeichen',d:'Heutige Kreise und kreisfreie Städte'},
+ {id:'a',t:'Alt- und Zusatzkennzeichen',d:'Wieder eingeführte Kürzel alter Kreise (DW, HGW) und Zusätze wie MUC'},
+ {id:'x',t:'Ausgelaufene Kürzel',d:'Werden nicht mehr vergeben, zum Beispiel AL oder SOL'},
+ {id:'o',t:'Sonderkennzeichen',d:'Bund und Landesregierungen, zum Beispiel BD oder BYL'},
+ {id:'i',t:'Ausland',d:'Nationalitätskennzeichen wie CH oder SK'}
+];
+const CAT_IDS=CATS.map(c=>c.id);
+const SECS=[5,10,15,20,30];
+const HUC=['#2a6fdb','#e7b800','#8a5a2b','#e0679a','#2e9e5b','#ef7d00'];
+
+/* ===== Daten aufbereiten ===== */
+const DB=[],MAP={};
+function addE(e){
+ e.id=e.id||e.c;
+ if(MAP[e.id]){if(typeof console!=='undefined')console.warn('Doppeltes Kürzel',e.id);return}
+ if(e.easy===undefined)e.easy=e.kind==='s'&&(EASY.has(e.c)||e.c.length===1);
+ MAP[e.id]=e;DB.push(e);
+}
+const lines=t=>String(t||'').trim().split('\n').filter(Boolean).map(l=>l.split('|'));
+for(const l in RAW){
+ lines(RAW[l].s).forEach(p=>addE({c:p[0],n:p[1],d:p[2]||'',l,kind:'s'}));
+ lines(RAW[l].a).forEach(p=>addE({c:p[0],n:p[1],k:p[2],l,kind:p[3]==='z'?'z':'a'}));
+ lines(RAW[l].x).forEach(p=>addE({c:p[0],n:p[1],k:p[2],l,kind:'x'}));
+}
+lines(SONDER).forEach(p=>addE({id:'S:'+p[0],c:p[0],n:p[1],l:p[2]||'',kind:'o',easy:false}));
+lines(INTL).forEach(p=>addE({id:'I:'+p[0],c:p[0],n:p[1],l:'',kind:'i',easy:p[2]==='e'}));
+
+const catOf=e=>e.kind==='z'?'a':e.kind;
+const styleOf=e=>e.kind==='i'?'i':e.kind==='o'?'o':'g';
+const grp=e=>(e.kind==='a'||e.kind==='z'||e.kind==='x')?e.k:e.id;
+const kreisName=e=>MAP[e.k]?MAP[e.k].n:e.n;
+const where=e=>e.l?LAND[e.l]:e.kind==='i'?'Ausland':'Bund';
+const KIND_NAME={s:'Stammkennzeichen',a:'Altkennzeichen',z:'Zusatzkennzeichen',x:'Ausgelaufenes Kennzeichen',o:'Sonderkennzeichen',i:'Nationalitätskennzeichen'};
+function info(e){
+ let t='';
+ if(e.kind==='a'||e.kind==='z')t=(e.kind==='z'?'Zusatzkennzeichen':'Altkennzeichen')+', gehört heute zu: '+kreisName(e);
+ else if(e.kind==='x')t='Ausgelaufen, wird nicht mehr vergeben. Heute: '+kreisName(e)+' ('+e.k+')';
+ else if(e.kind==='o')t='Sonderkennzeichen'+(e.l?' des Landes':' des Bundes');
+ else if(e.kind==='i')t='Nationalitätskennzeichen';
+ else if(e.d)t=e.d[0]==='='?e.d.slice(1):'Kreissitz '+e.d;
+ if(e.kind==='s'&&typeof ALSO!=='undefined'&&ALSO[e.c])t+=(t?' · ':'')+'Steht auch für '+ALSO[e.c];
+ return t;
+}
+const countCat=id=>DB.filter(e=>catOf(e)===id).length;
+
+/* ===== Hilfen ===== */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);const t=a[i];a[i]=a[j];a[j]=t}return a};
+const pick=(a,n)=>shuffle(a).slice(0,Math.max(0,n));
+const norm=s=>String(s).toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss');
+const LET='ABCDEFGHJKLMNPRSTUVWXYZ';
+
+/* ===== Speicher ===== */
+const KEY='kennzeichenquiz.v2';
+const THEMES=['dark','light','auto'];
+const ACCENTS={
+ blue:{t:'Blau',dark:['#a8c8e8','#0f3550'],light:['#2f6aa3','#ffffff']},
+ green:{t:'Grün',dark:['#a7d8b2','#0c3a1f'],light:['#2c7a4b','#ffffff']},
+ orange:{t:'Orange',dark:['#f2c18d','#4a2a00'],light:['#b4540a','#ffffff']},
+ violet:{t:'Violett',dark:['#cbbdf2','#2d1b5c'],light:['#6a4fb3','#ffffff']},
+ rose:{t:'Rosé',dark:['#f2b8d0','#58132f'],light:['#b0436f','#ffffff']}
+};
+const defaults=()=>({players:['Spieler 1'],groups:[],cfg:{mode:'say',diff:'normal',cats:['s'],rounds:5,secs:10,regions:[],practice:false},miss:{},scores:[],coll:{},sound:true,vibe:true,theme:'dark',accent:'blue',glow:true});
+function sanitize(r,d){
+ d=d||defaults();
+ if(!r||typeof r!=='object')return d;
+ if(Array.isArray(r.players))d.players=r.players.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.slice(0,18)).slice(0,MAXP);
+ if(Array.isArray(r.groups))d.groups=r.groups.filter(g=>g&&typeof g.n==='string'&&Array.isArray(g.p)).slice(0,MAXG).map(g=>({id:String(g.id||Date.now()),n:g.n.slice(0,24),p:g.p.filter(x=>typeof x==='string').slice(0,MAXP)}));
+ if(r.cfg&&typeof r.cfg==='object'){
+  Object.assign(d.cfg,r.cfg);
+  let cats=Array.isArray(r.cfg.cats)?r.cfg.cats.filter(x=>CAT_IDS.includes(x)):['s'];
+  if(r.cfg.alt===true&&!cats.includes('a'))cats.push('a');
+  if(d.cfg.diff==='hard'){d.cfg.diff='normal';if(!cats.includes('a'))cats.push('a')}
+  if(!DIFFS.some(x=>x.id===d.cfg.diff))d.cfg.diff='normal';
+  if(!MODES.some(x=>x.id===d.cfg.mode))d.cfg.mode='say';
+  d.cfg.cats=cats.length?cats:['s'];
+  delete d.cfg.alt;
+  d.cfg.regions=Array.isArray(d.cfg.regions)?d.cfg.regions.filter(x=>LAND[x]):[];
+  d.cfg.rounds=Math.min(30,Math.max(1,Number(d.cfg.rounds)||5));
+  if(!SECS.includes(d.cfg.secs))d.cfg.secs=10;
+  d.cfg.practice=d.cfg.practice===true;
+ }
+ if(r.miss&&typeof r.miss==='object')d.miss=r.miss;
+ if(Array.isArray(r.scores))d.scores=r.scores.slice(-200);
+ if(r.coll&&typeof r.coll==='object')d.coll=r.coll;
+ ['sound','vibe','glow'].forEach(k=>{if(typeof r[k]==='boolean')d[k]=r[k]});
+ if(THEMES.includes(r.theme))d.theme=r.theme;
+ if(ACCENTS[r.accent])d.accent=r.accent;
+ return d;
+}
+function load(){
+ try{return sanitize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){return defaults()}
+}
+const S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const collCount=()=>DB.reduce((n,e)=>n+(S.coll[e.id]?1:0),0);
+
+/* ===== Kategorien und Pools ===== */
+const activeCats=cfg=>{
+ let c=(cfg.cats||['s']).filter(x=>CAT_IDS.includes(x));
+ if(cfg.diff==='easy'){c=c.filter(x=>x==='s'||x==='i');if(!c.length)c=['s']}
+ return c.length?c:['s'];
+};
+const catCount=(id,cfg)=>DB.filter(e=>catOf(e)===id&&(cfg.diff!=='easy'||e.easy)).length;
+const inCfg=(cfg,e)=>activeCats(cfg).includes(catOf(e))&&(cfg.diff!=='easy'||e.easy);
+const effDiff=cfg=>{
+ const c=activeCats(cfg);
+ if(c.some(x=>x!=='s'))return 'hard';
+ return cfg.diff==='easy'?'easy':'normal';
+};
+function poolFor(cfg){
+ let list;
+ if(cfg.practice)list=DB.filter(e=>S.miss[e.id]>0);
+ else{
+  list=DB.filter(e=>inCfg(cfg,e));
+  if(cfg.regions.length)list=list.filter(e=>!e.l||cfg.regions.includes(e.l));
+ }
+ if(cfg.mode==='land')list=list.filter(e=>e.l);
+ return list;
+}
+function randRest(e){
+ const code=typeof e==='string'?e:e.c,kind=typeof e==='string'?'s':e.kind;
+ if(kind==='i')return '';
+ const len=Array.from(code).length;
+ if(kind==='o'){
+  const max=Math.max(1,Math.min(4,8-len));
+  let d=String(1+rnd(9));for(let i=1;i<1+rnd(max);i++)d+=rnd(10);
+  return d;
+ }
+ const avail=8-len;
+ const L=1+rnd(2),D=1+rnd(Math.min(4,avail-L));
+ let letters='',digits=String(1+rnd(9));
+ for(let i=0;i<L;i++)letters+=LET[rnd(LET.length)];
+ for(let i=1;i<D;i++)digits+=rnd(10);
+ return letters+' '+digits;
+}
+function buildQueue(pool,total){
+ let q=[];
+ while(q.length<total){
+  const b=shuffle(pool).map(e=>e.id);
+  if(q.length&&b.length>1&&b[0]===q[q.length-1])b.push(b.shift());
+  q=q.concat(b);
+ }
+ return q.slice(0,total);
+}
+function takeUnique(arr,n,used){
+ const out=[];
+ for(const x of shuffle(arr)){
+  if(out.length>=n)break;
+  if(used.has('n:'+x.n)||used.has('c:'+x.c))continue;
+  used.add('n:'+x.n);used.add('c:'+x.c);out.push(x);
+ }
+ return out;
+}
+function makeQ(id,cfg){
+ const e=MAP[id],q={id,rest:randRest(e),hu:rnd(HUC.length)};
+ const base=cfg.practice?DB:DB.filter(x=>inCfg(cfg,x));
+ const same=x=>styleOf(x)===styleOf(e)&&x.id!==e.id&&grp(x)!==grp(e)&&x.n!==e.n;
+ const others=n=>{
+  let ok=base.filter(same);
+  if(ok.length<n+2)ok=DB.filter(same);
+  const used=new Set(['n:'+e.n,'c:'+e.c]);
+  let out=[];
+  if(cfg.diff!=='easy'&&e.l)out=takeUnique(ok.filter(x=>x.l===e.l),2,used);
+  return out.concat(takeUnique(ok.filter(x=>!out.includes(x)),n-out.length,used));
+ };
+ if(cfg.mode==='ort'){const o=shuffle([e].concat(others(3)));q.opts=o.map(x=>({t:x.n}));q.ans=o.indexOf(e)}
+ else if(cfg.mode==='rev'){const o=shuffle([e].concat(others(3)));q.opts=o.map(x=>({code:x.c,kind:x.kind}));q.ans=o.indexOf(e)}
+ else if(cfg.mode==='land'){const o=shuffle([e.l].concat(pick(LAND_KEYS.filter(l=>l!==e.l),3)));q.opts=o.map(l=>({t:LAND[l]}));q.ans=o.indexOf(e.l)}
+ return q;
+}
+
+/* ===== Spielablauf (Zustand) ===== */
+let G=null;
+const cur=()=>G.players[G.i%G.players.length];
+function newGame(){
+ const cfg=JSON.parse(JSON.stringify(S.cfg)),pool=poolFor(cfg);
+ if(!pool.length||!S.players.length)return false;
+ G={cfg,gid:Date.now().toString(36),players:S.players.map((n,i)=>({n,color:COLORS[i%COLORS.length],score:0,hits:0,streak:0,best:0})),
+  i:0,phase:'handover',log:[],q:null,last:null,left:0,paused:false,lock:0};
+ G.queue=buildQueue(pool,cfg.rounds*G.players.length);
+ G.total=G.queue.length;
+ return true;
+}
+function track(id,ok){
+ if(ok){if(S.miss[id]>0){S.miss[id]--;if(!S.miss[id])delete S.miss[id]}}
+ else S.miss[id]=(S.miss[id]||0)+1;
+ save();
+}
+function award(ok,remain){
+ const p=cur();
+ G.log.push({p:G.i%G.players.length,id:G.q.id,ok});
+ track(G.q.id,ok);
+ if(!ok){p.streak=0;return {pts:0,bonus:0}}
+ p.streak++;p.best=Math.max(p.best,p.streak);p.hits++;
+ let pts=10;
+ if(G.cfg.mode!=='say')pts+=Math.max(1,Math.ceil(10*remain/(G.cfg.secs*1000)));
+ const bonus=p.streak>=3?5:0;
+ p.score+=pts+bonus;
+ return {pts:pts+bonus,bonus};
+}
+function ranking(){
+ const s=G.players.map((p,i)=>Object.assign({idx:i},p)).sort((a,b)=>b.score-a.score||b.hits-a.hits);
+ s.forEach((p,k)=>{p.rank=(k>0&&p.score===s[k-1].score&&p.hits===s[k-1].hits)?s[k-1].rank:k+1});
+ return s;
+}
+function recordResults(){
+ const rounds=G.cfg.rounds;
+ if(G.cfg.practice)return;
+ const prev=S.scores.filter(x=>x.mode===G.cfg.mode&&x.rounds>=5).map(x=>x.pts/x.rounds);
+ const best=prev.length?Math.max.apply(null,prev):Infinity;
+ G.players.forEach(p=>{p.rec=rounds>=5&&prev.length>0&&p.score/rounds>best});
+ const t=Date.now();
+ G.players.forEach(p=>S.scores.push({g:G.gid,n:p.n,pts:p.score,hits:p.hits,rounds,mode:G.cfg.mode,diff:effDiff(G.cfg),t}));
+ S.scores=S.scores.slice(-200);
+}
+function addPlayer(n){
+ n=String(n||'').trim().slice(0,18);
+ if(!n||S.players.length>=MAXP)return false;
+ S.players.push(n);save();return true;
+}
+function saveGroup(n){
+ n=String(n||'').trim().slice(0,24);
+ if(!n||!S.players.length||S.groups.length>=MAXG)return false;
+ S.groups.push({id:Date.now().toString(36),n,p:S.players.slice()});save();return true;
+}
+function loadGroup(id){
+ const g=S.groups.find(x=>x.id===id);
+ if(!g)return false;
+ S.players=g.p.slice(0,MAXP);save();return true;
+}
+function toggleColl(id){
+ if(!MAP[id])return false;
+ if(S.coll[id])delete S.coll[id];else S.coll[id]=1;
+ save();return !!S.coll[id];
+}
+function backupJSON(){
+ return JSON.stringify({app:'kennzeichen-quiz',v:2,exported:new Date().toISOString(),data:{players:S.players,groups:S.groups,cfg:S.cfg,miss:S.miss,scores:S.scores,coll:S.coll,sound:S.sound,vibe:S.vibe,theme:S.theme,accent:S.accent,glow:S.glow}});
+}
+function restoreJSON(text){
+ let r;
+ try{r=JSON.parse(text)}catch(e){return {ok:false,msg:'Das ist keine gültige Sicherung.'}}
+ const data=r&&r.app==='kennzeichen-quiz'&&r.data?r.data:null;
+ if(!data)return {ok:false,msg:'Das ist keine Sicherung dieser App.'};
+ const d=sanitize(data);
+ Object.keys(d).forEach(k=>{S[k]=d[k]});
+ save();return {ok:true,msg:'Sicherung wiederhergestellt.'};
+}
+
+/* ===== Kennzeichen-Quiz: Bausteine und Mikro-Animationen (DOM) ===== */
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const reduced=()=>{try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const finePointer=()=>{try{return window.matchMedia('(hover: hover) and (pointer: fine)').matches}catch(e){return false}};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function buzz(p){try{if(S.vibe&&typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+
+/* ---- Ton ---- */
+let AC=null;
+function tone(f,d,type,v,delay){
+ if(!S.sound)return;
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  AC=AC||new C();if(AC.state==='suspended')AC.resume();
+  const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(v||.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);
+ }catch(e){}
+}
+const sfx={
+ tick:()=>tone(900,.06,'square',.03),
+ good:()=>{tone(660,.12,'sine',.08);tone(880,.18,'sine',.08,.1)},
+ bad:()=>tone(180,.28,'sawtooth',.05),
+ end:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.08,i*.12)),
+ pop:()=>tone(520,.07,'sine',.05)
+};
+
+/* ---- Icons ---- */
+const ICONS={
+ play:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M10 8.6v6.8l5.4-3.4z"/>',
+ people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.5c2.6.2 4.5 2 4.5 4.5"/>',
+ book:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ more:'<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+ palette:'<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.5-2.2-.6-1.4.2-2.8 1.8-2.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+ volume:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+ vibrate:'<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4 8v8M20 8v8"/>',
+ share:'<circle cx="6" cy="12" r="2.4"/><circle cx="17.5" cy="6" r="2.4"/><circle cx="17.5" cy="18" r="2.4"/><path d="M8.2 10.8l7.1-3.6M8.2 13.2l7.1 3.6"/>',
+ restore:'<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.5l3 1.5"/>',
+ trash:'<path d="M5 7h14M9 7V4.5h6V7M7 7l1 12.5h8L17 7"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ chevron:'<path d="M9 6l6 6-6 6"/>',
+ flag:'<path d="M6 21V4M6 5h11l-2.5 4 2.5 4H6"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5v1.5A3.5 3.5 0 0 0 8 11M16 6h3.5v1.5A3.5 3.5 0 0 1 16 11M12 13v4M8.5 20h7M10 17h4"/>',
+ info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.2"/>',
+ layers:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+ filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',
+ tag:'<path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.2"/>'
+};
+const ic=(n,cls)=>'<svg class="ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[n]+'</svg>';
+const HEART='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
+let EU='<svg viewBox="0 0 24 24" aria-hidden="true">';
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2;EU+='<circle cx="'+(12+8.2*Math.sin(a)).toFixed(2)+'" cy="'+(12-8.2*Math.cos(a)).toFixed(2)+'" r="1.5" fill="#ffd400"/>'}
+EU+='</svg>';
+
+/* ---- 10) Liquid heart ---- */
+let HID=0;
+function heart(on,id,big){
+ const n=++HID;
+ return '<button class="heart'+(big?' big':'')+'" data-act="heart" data-v="'+esc(id)+'" aria-pressed="'+(!!on)+'" aria-label="Als gesammelt markieren"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="hc'+n+'"><path d="'+HEART+'"/></clipPath></defs>'+
+  '<g clip-path="url(#hc'+n+')"><g class="liq"><path class="wv" d="M-27 3c2.25-2.2 6.75-2.2 9 0s6.75 2.2 9 0 6.75-2.2 9 0 6.75 2.2 9 0 6.75-2.2 9 0 6.75 2.2 9 0 6.75-2.2 9 0V32H-27z"/></g></g><path class="hout" d="'+HEART+'"/></svg></button>';
+}
+function setHeart(id,on){
+ $$('.heart[data-v="'+CSS_esc(id)+'"]').forEach(b=>{
+  b.setAttribute('aria-pressed',String(on));
+  b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+ });
+ const c=document.getElementById('collN');if(c)c.textContent=collCount();
+ const bar=document.getElementById('collBar');if(bar)bar.style.width=(collCount()/DB.length*100)+'%';
+}
+const CSS_esc=s=>String(s).replace(/(["\\])/g,'\\$1');
+
+/* ---- 1) Toggle squash: Schalter ---- */
+function swRow(act,v,title,sub,on,o){
+ o=o||{};
+ return '<button class="swrow'+(o.cls?' '+o.cls:'')+'" role="switch" aria-checked="'+(!!on)+'" data-act="'+act+'"'+(v!==undefined&&v!==null?' data-v="'+esc(v)+'"':'')+(o.disabled?' disabled':'')+'>'+
+  (o.icon?'<span class="ico">'+ic(o.icon)+'</span>':'')+
+  '<span class="swt-text"><b>'+title+(o.badge?' <small>'+o.badge+'</small>':'')+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><span class="swt"><i></i></span></button>';
+}
+/* Nach einem Neuaufbau die Animation des umgeschalteten Schalters abspielen */
+function replaySwitch(sel,prev){
+ const b=$(sel);if(!b||reduced())return;
+ const now=b.getAttribute('aria-checked');
+ if(now===null||now===String(prev))return;
+ b.setAttribute('aria-checked',String(prev));
+ void b.offsetWidth;
+ b.setAttribute('aria-checked',now);
+ const i=b.querySelector('.swt i');
+ if(i){i.classList.remove('sq');void i.offsetWidth;i.classList.add('sq')}
+}
+
+/* ---- 4) Tab pill glide ---- */
+const GLIDE={};
+function seg(id,items,sel,act,o){
+ o=o||{};
+ const role=o.role||'tab';
+ return '<div class="segc'+(o.cls?' '+o.cls:'')+'" data-glide="'+id+'" role="'+(role==='tab'?'tablist':'radiogroup')+'" aria-label="'+esc(o.label||id)+'"><i class="glide"></i>'+
+  items.map(it=>'<button class="gi'+(it.cls?' '+it.cls:'')+'" role="'+role+'" '+(role==='tab'?'aria-selected':'aria-checked')+'="'+(sel===it.id)+'" data-act="'+act+'" data-v="'+esc(it.id)+'"'+(it.disabled?' disabled':'')+'>'+(it.icon?ic(it.icon):'')+'<span>'+it.t+'</span></button>').join('')+'</div>';
+}
+function glideAll(){
+ $$('[data-glide]').forEach(c=>{
+  const g=c.querySelector('.glide'),s=c.querySelector('[aria-selected="true"],[aria-checked="true"]');
+  if(!g||!s)return;
+  const id=c.dataset.glide,to={x:s.offsetLeft,y:s.offsetTop,w:s.offsetWidth,h:s.offsetHeight},from=GLIDE[id];
+  const put=r=>{g.style.width=r.w+'px';g.style.height=r.h+'px';g.style.transform='translate('+r.x+'px,'+r.y+'px)'};
+  if(from&&!reduced()&&(from.x!==to.x||from.y!==to.y||from.w!==to.w)){
+   g.style.transition='none';put(from);void g.offsetWidth;g.style.transition='';put(to);
+  }else{g.style.transition='none';put(to);void g.offsetWidth;g.style.transition=''}
+  GLIDE[id]=to;
+ });
+}
+
+/* ---- 5) Skeleton handoff ---- */
+function skeleton(n,cls){
+ let h='';for(let i=0;i<n;i++)h+='<div class="skrow"><i class="sk sk-a"></i><div><i class="sk sk-b"></i><i class="sk sk-c"></i></div><i class="sk sk-d"></i></div>';
+ return '<div class="skel'+(cls?' '+cls:'')+'" aria-hidden="true">'+h+'</div>';
+}
+const SKEL={};
+function handoff(){
+ $$('[data-skel]').forEach(el=>{
+  const fn=SKEL[el.dataset.skel];if(!fn)return;
+  const fill=()=>{
+   if(!el.isConnected)return;
+   const real=document.createElement('div');real.className='handed';real.innerHTML=fn();
+   el.replaceWith(real);fitPlates();glideAll();
+  };
+  if(reduced()||el.dataset.now==='1')fill();else setTimeout(fill,260);
+ });
+}
+
+/* ---- 8) Search expand ---- */
+function lexSearchToggle(open){
+ const b=$('.searchx');if(!b)return;
+ const on=open===undefined?b.dataset.open!=='1':open;
+ b.dataset.open=on?'1':'0';lexOpen=on;
+ const inp=$('#lq');
+ if(on&&inp)setTimeout(()=>inp.focus(),on&&!reduced()?160:0);
+ if(!on&&inp)inp.blur();
+}
+
+/* ---- 6) Button to progress ---- */
+function progressGo(btn,fn){
+ if(!btn||btn.dataset.busy==='1')return;
+ if(reduced()){fn();return}
+ btn.dataset.busy='1';btn.classList.add('busy');
+ const lab=btn.querySelector('.lbl');
+ setTimeout(()=>{btn.classList.add('ok');if(lab)lab.dataset.old=lab.textContent},760);
+ setTimeout(()=>{btn.dataset.busy='0';fn()},1080);
+}
+
+/* ---- 2) Hold to confirm ---- */
+let HOLD=null;
+function holdStart(b){
+ if(HOLD||b.disabled)return;
+ const ms=Number(b.dataset.ms)||900;
+ b.style.setProperty('--hold',ms+'ms');
+ b.classList.add('holding');
+ HOLD={b,t:setTimeout(()=>{
+  const h=HOLD;HOLD=null;
+  h.b.classList.remove('holding');h.b.classList.add('done');
+  holdAt=performance.now();buzz(40);sfx.good();
+  setTimeout(()=>{h.b.classList.remove('done')},700);
+  act(h.b.dataset.hold,h.b.dataset.v);
+ },ms)};
+}
+function holdCancel(){
+ if(!HOLD)return;
+ clearTimeout(HOLD.t);HOLD.b.classList.remove('holding');HOLD=null;
+}
+function holdBtn(act,v,label,o){
+ o=o||{};
+ return '<button class="btn hold'+(o.cls?' '+o.cls:'')+'" data-hold="'+act+'"'+(v!==undefined?' data-v="'+esc(v)+'"':'')+(o.ms?' data-ms="'+o.ms+'"':'')+' aria-label="'+esc(label)+' (gedrückt halten)"><i class="fill"></i><span class="lbl">'+(o.icon?ic(o.icon):'')+label+'</span><span class="hint">gedrückt halten</span></button>';
+}
+
+/* ---- 3) Magnetic button ---- */
+function magnetMove(e){
+ const m=e.target.closest&&e.target.closest('.magnetic');
+ if(!m||!finePointer()||reduced())return;
+ const r=m.getBoundingClientRect();
+ const dx=clamp((e.clientX-(r.left+r.width/2))*.18,-10,10),dy=clamp((e.clientY-(r.top+r.height/2))*.28,-7,7);
+ m.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px)';
+ m.classList.add('pulled');
+}
+function magnetLeave(e){
+ const m=e.target.closest&&e.target.closest('.magnetic');
+ if(m&&!(e.relatedTarget&&m.contains&&m.contains(e.relatedTarget))){m.style.transform='';m.classList.remove('pulled')}
+}
+
+/* ---- 9) Velocity tilt ---- */
+const TL={x:0,y:0,t:0,rx:0,ry:0,tx:0,ty:0,el:null,raf:0};
+function tiltMove(e){
+ const pw=e.target.closest&&e.target.closest('[data-tilt]');
+ if(!pw||reduced())return;
+ const now=performance.now();
+ if(TL.el===pw&&now-TL.t<80){
+  const dt=Math.max(8,now-TL.t),vx=(e.clientX-TL.x)/dt,vy=(e.clientY-TL.y)/dt;
+  TL.ty=clamp(vx*22,-24,24);TL.tx=clamp(-vy*16,-16,16);
+  if(!TL.raf)TL.raf=requestAnimationFrame(tiltTick);
+ }
+ TL.el=pw;TL.x=e.clientX;TL.y=e.clientY;TL.t=now;
+}
+function tiltTick(){
+ TL.raf=0;
+ const el=TL.el&&TL.el.isConnected?TL.el.firstElementChild:null;
+ if(!el)return;
+ TL.ry+=(TL.ty-TL.ry)*.22;TL.rx+=(TL.tx-TL.rx)*.22;
+ TL.ty*=.86;TL.tx*=.86;
+ el.style.transform='rotateY('+TL.ry.toFixed(2)+'deg) rotateX('+TL.rx.toFixed(2)+'deg)';
+ if(Math.abs(TL.ry)>.12||Math.abs(TL.rx)>.12||Math.abs(TL.ty)>.12||Math.abs(TL.tx)>.12)TL.raf=requestAnimationFrame(tiltTick);
+ else{el.style.transform='';TL.ry=TL.rx=TL.ty=TL.tx=0}
+}
+
+/* ---- Passende Schriftgröße für Kennzeichen ---- */
+function fitPlates(){
+ if(typeof document==='undefined'||!document.querySelectorAll)return;
+ document.querySelectorAll('.plate').forEach(p=>{
+  p.style.fontSize='';
+  const w=p.clientWidth,s=p.scrollWidth;
+  if(w&&s>w-1){p.style.fontSize=(parseFloat(getComputedStyle(p).fontSize)*(w-1)/s*0.96)+'px'}
+ });
+}
+
+/* ---- Toasts mit Aktion ---- */
+function toast(msg,label,fn){
+ try{
+  const box=document.getElementById('toasts');if(!box)return;
+  const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
+  t.innerHTML='<span></span>'+(label?'<button class="tbtn">'+esc(label)+'</button>':'');
+  t.firstChild.textContent=msg;
+  const kill=()=>{t.classList.add('out');setTimeout(()=>{try{t.remove()}catch(e){}},reduced()?0:220)};
+  if(label)t.querySelector('.tbtn').addEventListener('click',()=>{kill();try{fn&&fn()}catch(e){}});
+  while(box.children.length>1)box.firstChild.remove();
+  box.appendChild(t);
+  setTimeout(kill,label?4800:1800);
+ }catch(e){}
+}
+
+/* ---- Darstellung ---- */
+function applyTheme(){
+ if(typeof document==='undefined')return;
+ let dark=S.theme!=='light';
+ if(S.theme==='auto'){try{dark=window.matchMedia('(prefers-color-scheme: dark)').matches}catch(e){dark=true}}
+ const root=document.documentElement,a=ACCENTS[S.accent]||ACCENTS.blue,c=dark?a.dark:a.light;
+ root.dataset.theme=dark?'dark':'light';root.dataset.glow=S.glow?'1':'0';
+ root.style.setProperty('--primary',c[0]);root.style.setProperty('--on-primary',c[1]);
+ const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#0d1115':'#f3f6f9');
+}
+
+/* ===== Kennzeichen-Quiz: Ansichten (liefern HTML-Text) ===== */
+let tab='play',lobTab='players',modal=null,modalOrigin=null,regOpen=false,skel=false;
+let lexQ='',lexLand='',lexCat='all',lexN=80,lexOpen=false,scoreMode='say';
+let timer=null,demoT=null;
+
+/* ===== Kennzeichen ===== */
+function plate(e,rest,hu,anim){
+ e=typeof e==='string'?MAP[e]:e;
+ if(e.kind==='i')
+  return '<div class="pw" data-tilt><div class="oval'+(anim?' in':'')+'" role="img" aria-label="Nationalitätskennzeichen '+esc(e.c)+'"><span>'+esc(e.c)+'</span></div></div>';
+ const seals=(e.kind==='o')?'':'<div class="seals"><i class="seal ls"></i><i class="seal hu" style="--c:'+HUC[hu%HUC.length]+'"></i></div>';
+ return '<div class="pw" data-tilt><div class="plate'+(anim?' in':'')+(e.kind==='o'?' bare':'')+'" role="img" aria-label="Kennzeichen '+esc(e.c)+' '+esc(rest)+'">'+
+  '<div class="eu">'+EU+'<b>D</b></div><div class="pc">'+esc(e.c)+'</div>'+seals+
+  '<div class="pr">'+esc(rest)+'</div></div></div>';
+}
+function miniPlate(e,big){
+ if(typeof e==='string')e={c:e,kind:'s'};
+ if(e.kind==='i')return '<span class="mp oval-m'+(big?' big':'')+'">'+esc(e.c)+'</span>';
+ return '<span class="mp'+(big?' big':'')+'">'+esc(e.c)+'</span>';
+}
+const kindTag=e=>e.kind==='s'?e.l:e.kind==='a'?e.l+' · alt':e.kind==='z'?e.l+' · Zusatz':e.kind==='x'?'ausgelaufen':e.kind==='o'?(e.l||'Bund'):'Ausland';
+
+/* ===== Bausteine ===== */
+function ptitle(t,sub,extra){
+ return '<header class="ptitle'+(extra?' row':'')+'"><div class="pt"><h1>'+t+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(extra||'')+'</header>';
+}
+function card(icon,title,sub,inner,o){
+ o=o||{};
+ return '<section class="card'+(o.cls?' '+o.cls:'')+'">'+
+  '<div class="chead">'+(icon?'<span class="ico">'+ic(icon)+'</span>':'')+'<div class="ct"><h2>'+title+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(o.right||'')+'</div>'+(inner?'<div class="cbody">'+inner+'</div>':'')+'</section>';
+}
+function navHTML(){
+ const items=[{id:'play',t:'Spielen',icon:'play'},{id:'lobby',t:'Lobby',icon:'people'},{id:'lex',t:'Lexikon',icon:'book'},{id:'set',t:'Einstellungen',icon:'gear'}];
+ return '<div class="navwrap"><button class="navmini magnetic" data-act="addsheet" aria-label="Neuer Spieler">'+ic('plus')+'</button>'+
+  seg('nav',items,tab,'tab',{cls:'nav',label:'Bereiche'})+
+  '<button class="navmini magnetic" data-act="menu" aria-label="Mehr">'+ic('more')+'</button></div>';
+}
+function board(){
+ return '<div class="board">'+G.players.map((p,i)=>'<div class="brow'+(i===G.i%G.players.length?' on':'')+'"><span class="dot" style="--c:'+p.color+'"></span><span class="bn">'+esc(p.n)+'</span><span class="pts">'+p.score+'</span></div>').join('')+'</div>';
+}
+function gbar(){
+ const P=cur(),r=Math.floor(G.i/G.players.length)+1;
+ return '<div class="gbar"><button class="icbtn" data-act="quit" aria-label="Spiel beenden">'+ic('x')+'</button>'+
+  '<div class="gmeta"><b>Runde '+r+' von '+G.cfg.rounds+'</b><span>Frage '+(G.i+1)+' von '+G.total+'</span></div>'+
+  '<div class="gpts" aria-label="Punkte von '+esc(P.n)+'"><span class="dot" style="--c:'+P.color+'"></span>'+P.score+'</div></div>'+
+  '<div class="prog" aria-hidden="true"><i style="width:'+(G.i/G.total*100).toFixed(1)+'%"></i></div>';
+}
+
+/* ===== Spielen ===== */
+function viewPlay(){
+ const c=S.cfg,pool=poolFor(c).length,total=pool?c.rounds*S.players.length:0;
+ const missN=Object.keys(S.miss).filter(k=>MAP[k]).length;
+ const can=pool>0&&S.players.length>0;
+ const eff=activeCats(c),easy=c.diff==='easy',pr=c.practice;
+ let note;
+ if(!S.players.length)note='Füge mindestens einen Spieler hinzu.';
+ else if(!pool)note=pr?'Noch keine Fehler gespeichert.':c.mode==='land'?'In dieser Auswahl gibt es keine Kürzel mit Bundesland.':'Zu dieser Auswahl passt kein Kennzeichen.';
+ else note=pool+' Kürzel im Pool · '+total+' Fragen';
+ const mode=MODES.find(m=>m.id===c.mode),diff=DIFFS.find(d=>d.id===c.diff);
+ const names=S.players.length?S.players.map(esc).join(', '):'Noch keine Spieler';
+ const chips=S.players.map((n,i)=>'<span class="pl" style="--c:'+COLORS[i%COLORS.length]+'"><i class="dot"></i>'+esc(n)+'</span>').join('');
+ const cats=CATS.map(k=>{
+  const dis=pr||(easy&&k.id!=='s'&&k.id!=='i');
+  const sub=pr?k.d:easy&&dis?'Nur bei „Autofahrer“ verfügbar':k.d+' · '+catCount(k.id,c)+' Kürzel';
+  return swRow('cat',k.id,k.t,sub,eff.includes(k.id)&&!pr,{disabled:dis});
+ }).join('');
+ const reg=LAND_KEYS.map(l=>'<button class="chip" aria-pressed="'+c.regions.includes(l)+'" data-act="reg" data-v="'+l+'"'+(pr?' disabled':'')+'>'+LAND[l]+'</button>').join('');
+ return ptitle('Spielen',DB.length+' Kürzel · allein oder reihum mit bis zu '+MAXP+' Spielern')+
+ '<section class="hero"><div id="demo" class="demo"></div><p class="cap" id="demoCap"></p></section>'+
+ '<button class="card link" data-act="tab" data-v="lobby" aria-label="Spieler in der Lobby ändern"><div class="chead"><span class="ico">'+ic('people')+'</span><div class="ct"><h2>Spieler</h2><p>'+names+'</p></div><span class="chev">'+ic('chevron')+'</span></div>'+(chips?'<div class="pls">'+chips+'</div>':'')+'</button>'+
+ card('play','Spielmodus',esc(mode.d),seg('mode',MODES.map(m=>({id:m.id,t:m.s})),c.mode,'mode',{cls:'grid2',role:'radio',label:'Spielmodus'}))+
+ card('flag','Schwierigkeit',esc(diff.d),seg('diff',DIFFS.map(d=>({id:d.id,t:d.t,disabled:pr})),c.diff,'diff',{role:'radio',label:'Schwierigkeit'}))+
+ card('layers','Kategorien',pr?'Beim Fehler-Üben zählen deine gemerkten Fehler.':'Was soll abgefragt werden?','<div class="swlist">'+cats+'</div>')+
+ card('clock','Runden und Zeit',c.rounds+' Runden pro Spieler · '+c.secs+' Sekunden',
+  '<div class="step"><button class="btn round" data-act="rounds" data-v="-1" aria-label="Weniger Runden">−</button><div class="stepv"><b>'+c.rounds+'</b><span>Runden</span></div><button class="btn round" data-act="rounds" data-v="1" aria-label="Mehr Runden">+</button></div>'+
+  seg('secs',SECS.map(s=>({id:String(s),t:s+' s'})),String(c.secs),'secs',{role:'radio',label:'Sekunden pro Kennzeichen',cls:'sm'}))+
+ '<details class="card fold" id="regs"'+(regOpen?' open':'')+'><summary><span class="ico">'+ic('filter')+'</span><span class="ct"><b>Nur bestimmte Bundesländer</b><small>'+(c.regions.length?c.regions.length+' gewählt':'alle')+'</small></span><span class="chev">'+ic('chevron')+'</span></summary><div class="chips">'+reg+'</div></details>'+
+ (missN?'<section class="card">'+swRow('practice',null,'Nur meine Fehler üben',missN+' gemerkte Kürzel',pr,{icon:'trophy'})+'</section>':'')+
+ '<div class="dock"><p class="meta" role="status">'+note+'</p><button class="btn primary big magnetic pbtn" data-act="startui"'+(can?'':' disabled')+'><i class="pfill"></i><span class="lbl">Spiel starten</span><span class="lbl2">'+ic('check')+'Los geht\'s</span></button></div>';
+}
+function startDemo(){
+ const step=()=>{
+  const el=document.getElementById('demo'),cap=document.getElementById('demoCap');
+  if(!el){clearInterval(demoT);demoT=null;return}
+  const e=DB[rnd(DB.length)];
+  el.innerHTML=plate(e,randRest(e),rnd(HUC.length),true);fitPlates();
+  if(cap)cap.textContent=e.n+' · '+where(e);
+ };
+ step();demoT=setInterval(step,3200);
+}
+
+/* ===== Lobby ===== */
+function lobPlayers(){
+ if(!S.players.length)return '<div class="empty">'+ic('people','big')+'<h2>Noch keine Spieler</h2><p>Füge Spieler hinzu, die reihum am selben Gerät spielen.</p><button class="btn primary ext magnetic" data-act="addsheet">'+ic('plus')+'Hinzufügen</button></div>';
+ return '<div class="plist">'+S.players.map((n,i)=>'<div class="prow"><span class="dot big" style="--c:'+COLORS[i%COLORS.length]+'"></span><div class="pm"><b>'+esc(n)+'</b><span>Spieler '+(i+1)+'</span></div><button class="icbtn" data-act="delp" data-v="'+i+'" aria-label="'+esc(n)+' entfernen">'+ic('trash')+'</button></div>').join('')+'</div>'+
+  '<button class="btn primary big magnetic" data-act="addsheet"'+(S.players.length>=MAXP?' disabled':'')+'>'+ic('plus')+'Neuer Spieler</button>'+
+  (S.players.length>=MAXP?'<p class="meta">Mehr als '+MAXP+' Spieler sind nicht möglich.</p>':'');
+}
+function lobGroups(){
+ const save='<button class="btn big magnetic" data-act="groupsheet"'+(S.players.length&&S.groups.length<MAXG?'':' disabled')+'>'+ic('plus')+'Aktuelle Spieler als Gruppe speichern</button>';
+ if(!S.groups.length)return '<div class="empty">'+ic('layers','big')+'<h2>Noch keine Gruppen</h2><p>Speichere eine Runde, zum Beispiel „Familie“, und lade sie später mit einem Tipp.</p></div>'+save;
+ return '<div class="glist">'+S.groups.map(g=>'<div class="card grow"><div class="chead"><span class="ico">'+ic('people')+'</span><div class="ct"><h2>'+esc(g.n)+'</h2><p>'+g.p.map(esc).join(', ')+'</p></div></div><div class="two"><button class="btn" data-act="loadg" data-v="'+esc(g.id)+'">Laden</button>'+holdBtn('delg',g.id,'Löschen',{cls:'bad',icon:'trash'})+'</div></div>').join('')+'</div>'+save;
+}
+function histGames(){
+ const by={},order=[];
+ S.scores.forEach(x=>{const k=x.g||('t'+x.t);if(!by[k]){by[k]={t:x.t,mode:x.mode,diff:x.diff,rounds:x.rounds,rows:[]};order.push(k)}by[k].rows.push(x)});
+ return order.reverse().slice(0,12).map(k=>by[k]);
+}
+function histHTML(){
+ const dn={easy:'Fahranfänger',normal:'Autofahrer',hard:'Alle Kategorien'};
+ const mn=id=>(MODES.find(m=>m.id===id)||{t:id}).t;
+ const list=S.scores.filter(x=>x.mode===scoreMode&&x.rounds>=5).map(x=>Object.assign({avg:x.pts/x.rounds},x)).sort((a,b)=>b.avg-a.avg||b.pts-a.pts).slice(0,5);
+ const recs=list.length?'<ol class="rec">'+list.map((x,i)=>'<li><span class="rk">'+(i+1)+'</span><div class="rm"><b>'+esc(x.n)+'</b><span>'+x.pts+' Punkte · '+x.hits+' von '+x.rounds+' richtig · '+(dn[x.diff]||'')+' · '+new Date(x.t).toLocaleDateString('de-DE')+'</span></div><b class="pts">'+x.avg.toFixed(1)+'</b></li>').join('')+'</ol>':'<p class="meta">Noch keine Rekorde in diesem Modus. Gewertet werden Spiele ab 5 Runden.</p>';
+ const games=histGames();
+ const gl=games.length?games.map(g=>{
+  const rows=g.rows.slice().sort((a,b)=>b.pts-a.pts);
+  return '<div class="card game"><div class="chead"><div class="ct"><h2>'+mn(g.mode)+' · '+(dn[g.diff]||'')+'</h2><p>'+new Date(g.t).toLocaleDateString('de-DE')+' · '+g.rounds+' Runden</p></div></div><div class="cbody grows">'+rows.map((r,i)=>'<div class="grr'+(i===0&&rows.length>1&&r.pts>rows[1].pts?' win':'')+'"><span>'+esc(r.n)+'</span><b>'+r.pts+'</b></div>').join('')+'</div></div>';
+ }).join(''):'<div class="empty">'+ic('clock','big')+'<h2>Noch kein Verlauf</h2><p>Gespielte Runden erscheinen hier.</p></div>';
+ return card('trophy','Bestenliste','Punkte pro Frage, nur auf diesem Gerät',seg('smode',MODES.map(m=>({id:m.id,t:m.t})),scoreMode,'smode',{cls:'grid2',role:'radio',label:'Modus'})+recs)+
+  '<h3 class="sect">Letzte Spiele</h3>'+gl;
+}
+SKEL.hist=histHTML;
+function viewLobby(){
+ const tabs=[{id:'players',t:'Spieler'},{id:'groups',t:'Gruppen'},{id:'hist',t:'Verlauf'}];
+ let body;
+ if(lobTab==='players')body=lobPlayers();
+ else if(lobTab==='groups')body=lobGroups();
+ else body=skel?'<div data-skel="hist">'+skeleton(4)+'</div>':histHTML();
+ return ptitle('Lobby',S.players.length?S.players.length+(S.players.length===1?' Spieler':' Spieler')+' bereit':'Wer spielt mit?')+
+  seg('lob',tabs,lobTab,'lobtab',{label:'Lobby'})+'<div class="lobbody">'+body+'</div>';
+}
+
+/* ===== Lexikon ===== */
+function lexFiltered(){
+ const q=norm(lexQ.trim()),rank={s:0,a:1,z:1,x:2,o:3,i:4};
+ let l=DB.filter(e=>(lexCat==='all'||(lexCat==='coll'?!!S.coll[e.id]:catOf(e)===lexCat))&&(!lexLand||e.l===lexLand));
+ if(q)l=l.filter(e=>norm(e.c).startsWith(q)||norm(e.n).includes(q)||norm(info(e)).includes(q));
+ return l.sort((a,b)=>{
+  if(q){const pa=norm(a.c)===q?0:1,pb=norm(b.c)===q?0:1;if(pa!==pb)return pa-pb}
+  return a.c.localeCompare(b.c,'de')||rank[a.kind]-rank[b.kind];
+ });
+}
+function lexList(){
+ const l=lexFiltered(),show=l.slice(0,lexN);
+ if(!l.length)return '<p class="meta center">'+(lexCat==='coll'?'Noch nichts gesammelt. Tippe auf das Herz bei einem Kürzel.':'Nichts gefunden.')+'</p>';
+ return '<p class="meta lexn" role="status">'+l.length+' Treffer</p>'+show.map(e=>'<div class="lex">'+miniPlate(e)+'<div class="lexm"><b>'+esc(e.n)+'</b><span>'+esc(info(e)||where(e))+'</span></div><span class="lexl">'+esc(kindTag(e))+'</span>'+heart(!!S.coll[e.id],e.id)+'</div>').join('')+
+  (l.length>show.length?'<button class="btn" data-act="lexmore">Mehr anzeigen</button>':'');
+}
+SKEL.lex=lexList;
+function updLex(){const el=document.getElementById('lexlist');if(el){el.innerHTML=lexList();fitPlates()}}
+function viewLex(){
+ const open=lexOpen||!!lexQ;
+ const cats=[{id:'all',t:'Alle'}].concat(CATS.map(c=>({id:c.id,t:{s:'Stamm',a:'Alt und Zusatz',x:'Ausgelaufen',o:'Sonder',i:'Ausland'}[c.id]}))).concat([{id:'coll',t:'Gesammelt'}]);
+ const n=collCount();
+ const search='<div class="searchx" data-open="'+(open?1:0)+'"><button class="icbtn" data-act="lexsearch" aria-label="Suche öffnen">'+ic('search')+'</button><input id="lq" type="search" placeholder="Kürzel oder Ort suchen" value="'+esc(lexQ)+'" autocomplete="off" aria-label="Suche"></div>';
+ return ptitle('Lexikon',DB.length+' Kürzel',search)+
+  '<div class="collbar"><span><b id="collN">'+n+'</b> von '+DB.length+' gesammelt</span><div class="bar"><i id="collBar" style="width:'+(n/DB.length*100)+'%"></i></div></div>'+
+  seg('lexcat',cats,lexCat,'lexcat',{cls:'scroll',role:'radio',label:'Kategorie'})+
+  '<select id="ll" aria-label="Bundesland"><option value="">Alle Bundesländer</option>'+LAND_KEYS.map(l=>'<option value="'+l+'"'+(lexLand===l?' selected':'')+'>'+LAND[l]+'</option>').join('')+'</select>'+
+  '<div id="lexlist" class="lexbox">'+(skel?'<div data-skel="lex">'+skeleton(7)+'</div>':lexList())+'</div>';
+}
+
+/* ===== Einstellungen ===== */
+function viewSet(){
+ const accents=Object.keys(ACCENTS).map(k=>'<button class="adot" role="radio" aria-checked="'+(S.accent===k)+'" aria-label="'+ACCENTS[k].t+'" data-act="accent" data-v="'+k+'" style="--a:'+ACCENTS[k].dark[0]+'"></button>').join('');
+ const th=[{id:'auto',t:'Auto'},{id:'light',t:'Hell'},{id:'dark',t:'Dunkel'}];
+ const tn={auto:'Automatisch',light:'Hell',dark:'Dunkel'}[S.theme];
+ const nMiss=Object.keys(S.miss).length,nColl=collCount();
+ return ptitle('Einstellungen')+
+ card('palette','Darstellung',tn+' · Akzent '+ACCENTS[S.accent].t,seg('theme',th,S.theme,'theme',{role:'radio',label:'Design'})+'<div class="adots" role="radiogroup" aria-label="Akzentfarbe">'+accents+'</div>'+swRow('glow',null,'Leuchteffekt im Hintergrund','Sanfter Farbverlauf hinter den Karten',S.glow))+
+ card('volume','Ton und Haptik','Rückmeldung im Spiel','<div class="swlist">'+swRow('tsound',null,'Töne','Kurze Signale bei richtig und falsch',S.sound,{icon:'volume'})+swRow('tvibe',null,'Vibration','Nur auf Geräten, die das unterstützen',S.vibe,{icon:'vibrate'})+'</div>')+
+ '<button class="card link" data-act="backupsheet"><div class="chead"><span class="ico">'+ic('restore')+'</span><div class="ct"><h2>Sichern und Wiederherstellen</h2><p>Spieler, Gruppen, Rekorde und Fehler als Text</p></div><span class="chev">'+ic('chevron')+'</span></div></button>'+
+ '<button class="card link" data-act="share"><div class="chead"><span class="ico">'+ic('share')+'</span><div class="ct"><h2>Mit Freunden teilen</h2><p>Link zur App senden</p></div><span class="chev">'+ic('chevron')+'</span></div></button>'+
+ card('trash','Daten löschen','Zum Bestätigen gedrückt halten',
+  '<div class="holdlist">'+holdBtn('rmiss',null,'Gemerkte Fehler ('+nMiss+')',{cls:'bad',icon:'trash'})+holdBtn('rrec',null,'Rekorde und Verlauf',{cls:'bad',icon:'trash'})+holdBtn('rcoll',null,'Gesammelte Kürzel ('+nColl+')',{cls:'bad',icon:'trash'})+'</div>')+
+ '<button class="card link" data-act="aboutsheet"><div class="chead"><span class="ico">'+ic('info')+'</span><div class="ct"><h2>Über die Daten</h2><p>Quelle, Stand und Zählweise</p></div><span class="chev">'+ic('chevron')+'</span></div></button>';
+}
+
+/* ===== Spiel ===== */
+function viewHandover(){
+ const P=cur(),first=G.i===0,solo=G.players.length===1,r=Math.floor(G.i/G.players.length)+1;
+ const lead=solo?'Bereit?':first?'Es beginnt':'Handy weitergeben an';
+ return gbar()+'<section class="handover"><p class="muted">'+lead+'</p><h2 class="who" style="--c:'+P.color+'"><span class="dot big"></span>'+esc(P.n)+'</h2>'+
+ '<p class="muted">Runde '+r+' von '+G.cfg.rounds+' · '+G.cfg.secs+' Sekunden pro Kennzeichen</p>'+
+ (G.players.length>1?board():'')+'</section>'+
+ '<div class="dock"><button class="btn primary big magnetic" data-act="go">'+(G.cfg.mode==='rev'?'Frage zeigen':'Kennzeichen zeigen')+'</button></div>';
+}
+function mainBlock(q,e,revealed){
+ const m=G.cfg.mode;
+ if(m==='rev')return '<div class="prompt"><span>'+(revealed?'Gesucht war das Kürzel für':'Welches Kürzel gehört zu')+'</span><b>'+esc(e.n)+'</b><span>'+esc(where(e))+'</span></div>';
+ return plate(e,q.rest,q.hu,!revealed);
+}
+const optHTML=o=>o.code?miniPlate({c:o.code,kind:o.kind},true):esc(o.t);
+function viewQuestion(){
+ const P=cur(),q=G.q,e=MAP[q.id],m=G.cfg.mode;
+ const pct=(G.left/(G.cfg.secs*1000)*100).toFixed(1);
+ const tm='<div class="timerblock"><div class="timer" id="tmr"><i id="tbar" style="width:'+pct+'%"></i></div><div class="secs" id="tsec">'+Math.ceil(G.left/1000)+'</div></div>';
+ let body;
+ if(m==='say')body='<p class="meta center">Ruft die Antwort laut. Die App deckt gleich auf.</p><div class="dock"><button class="btn big" data-act="reveal">Auflösen</button></div>';
+ else body='<div class="opts">'+q.opts.map((o,i)=>'<button class="opt" data-act="pick" data-v="'+i+'"><kbd>'+(i+1)+'</kbd><span>'+optHTML(o)+'</span></button>').join('')+'</div>';
+ return gbar()+'<p class="turn"><span class="dot" style="--c:'+P.color+'"></span>'+esc(P.n)+' ist dran</p>'+mainBlock(q,e,false)+tm+body;
+}
+function viewReveal(){
+ const q=G.q,e=MAP[q.id],m=G.cfg.mode,L=G.last;
+ const ans='<div class="card answer"><div class="chead"><div class="ct"><span class="lab">'+(m==='rev'?'Das richtige Kürzel':'Das Kennzeichen steht für')+'</span>'+(m==='rev'?'<div class="ansp">'+miniPlate(e,true)+'</div>':'<h2 class="ansn">'+esc(e.n)+'</h2>')+(info(e)?'<p>'+esc(info(e))+'</p>':'')+'</div>'+heart(!!S.coll[e.id],e.id,true)+'</div><span class="pill">'+esc(where(e))+'</span></div>';
+ const head=gbar()+mainBlock(q,e,true);
+ if(m==='say'){
+  return head+ans+'<p class="meta center">Hat '+esc(cur().n)+' es gewusst?</p><div class="dock"><div class="two"><button class="btn bad big" data-act="no">Falsch</button><button class="btn good big" data-act="ok">Richtig</button></div></div>';
+ }
+ const vt=L.to?'Zeit abgelaufen':L.ok?'Richtig! +'+L.pts+' Punkte'+(L.bonus?' (inklusive Serienbonus, '+L.streak+' in Folge)':''):'Leider falsch';
+ const opts='<div class="opts">'+q.opts.map((o,i)=>'<div class="opt '+(i===q.ans?'ok':i===L.pick?'no':'dim')+'"><kbd>'+(i+1)+'</kbd><span>'+optHTML(o)+'</span></div>').join('')+'</div>';
+ return head+'<div class="verdict '+(L.ok?'ok':'no')+'" role="status">'+vt+'</div>'+opts+ans+
+  '<div class="dock"><button class="btn primary big magnetic" data-act="next">'+(G.i+1>=G.total?'Ergebnis ansehen':'Weiter')+'</button></div>';
+}
+function viewResult(){
+ const rk=ranking(),win=rk.filter(p=>p.rank===1),solo=G.players.length===1;
+ const missed=[],seen={};
+ G.log.forEach(x=>{if(!x.ok&&!seen[x.id]){seen[x.id]=1;missed.push(MAP[x.id])}});
+ const head=solo?'<p class="muted">Dein Ergebnis</p><h2 class="who">'+rk[0].score+' Punkte</h2>':win.length>1?'<p class="muted">Unentschieden zwischen</p><h2 class="who">'+win.map(p=>esc(p.n)).join(' und ')+'</h2>':'<p class="muted">Gewonnen hat</p><h2 class="who" style="--c:'+win[0].color+'"><span class="dot big"></span>'+esc(win[0].n)+'</h2>';
+ const rows=rk.map(p=>'<li class="rrow"><span class="rk">'+p.rank+'</span><span class="dot" style="--c:'+p.color+'"></span><div class="rm"><b>'+esc(p.n)+(p.rec?' <span class="badge">Neuer Rekord</span>':'')+'</b><span>'+p.hits+' von '+G.cfg.rounds+' richtig · beste Serie '+p.best+'</span></div><b class="pts">'+p.score+'</b></li>').join('');
+ const miss=missed.length?card('book','Zum Nachlernen','Tippe aufs Herz, um ein Kürzel zu sammeln','<div class="misslist">'+missed.slice(0,12).map(e=>'<div class="lex">'+miniPlate(e)+'<div class="lexm"><b>'+esc(e.n)+'</b><span>'+esc(where(e))+'</span></div>'+heart(!!S.coll[e.id],e.id)+'</div>').join('')+(missed.length>12?'<p class="meta">… und '+(missed.length-12)+' weitere</p>':'')+'</div>'):'<p class="center meta">Keine Fehler. Stark!</p>';
+ return '<section class="handover result">'+head+'</section><ol class="ranks">'+rows+'</ol>'+miss+
+  '<div class="dock"><button class="btn primary big magnetic" data-act="again">Revanche</button><button class="btn big" data-act="home">Zur Startseite</button></div>';
+}
+
+/* ===== Blätter und Menü ===== */
+function overlayHTML(){
+ if(!modal)return '';
+ const m=modal;
+ if(m==='menu'){
+  const it=(a,i,t)=>'<button class="mi" data-act="'+a+'">'+ic(i)+'<span>'+t+'</span></button>';
+  return '<div class="scrim clear"><div class="menu" role="menu">'+it('backupsheet','restore','Sichern und Wiederherstellen')+it('share','share','Mit Freunden teilen')+it('rulessheet','trophy','So wird gezählt')+it('aboutsheet','info','Über die Daten')+'</div></div>';
+ }
+ let h='';
+ if(m==='add')h='<h2>Neuer Spieler</h2><p class="meta">Der Name erscheint im Spiel und in der Bestenliste.</p><input id="nm" type="text" maxlength="18" placeholder="Name eingeben" autocomplete="off" aria-label="Spielername"><div class="two"><button class="btn big" data-act="mclose">Abbrechen</button><button class="btn primary big" data-act="addp">Hinzufügen</button></div>';
+ else if(m==='group')h='<h2>Gruppe speichern</h2><p class="meta">Speichert '+S.players.length+(S.players.length===1?' Spieler':' Spieler')+': '+S.players.map(esc).join(', ')+'</p><input id="gn" type="text" maxlength="24" placeholder="Name der Gruppe, z. B. Familie" autocomplete="off" aria-label="Gruppenname"><div class="two"><button class="btn big" data-act="mclose">Abbrechen</button><button class="btn primary big" data-act="saveg">Speichern</button></div>';
+ else if(m==='quit')h='<h2>Spiel beenden?</h2><p class="meta">Der Zwischenstand geht verloren.</p><div class="two"><button class="btn big" data-act="mclose">Weiterspielen</button>'+holdBtn('quitgo',null,'Beenden',{cls:'bad big'})+'</div>';
+ else if(m==='backup')h='<h2>Sichern und Wiederherstellen</h2><p class="meta">Kopiere den Text und bewahre ihn auf, zum Beispiel in einer Notiz. Zum Wiederherstellen fügst du ihn hier wieder ein.</p><textarea id="bk" rows="6" spellcheck="false" aria-label="Sicherung">'+esc(backupJSON())+'</textarea><div class="'+(typeof saveFile==='function'?'two':'')+'"><button class="btn'+(typeof saveFile==='function'?'':' big')+'" data-act="copybk">Kopieren</button>'+(typeof saveFile==='function'?'<button class="btn" data-act="filebk">Als Datei</button>':'')+'</div>'+holdBtn('restore',null,'Wiederherstellen',{cls:'big',icon:'restore'})+'<p class="meta">Wiederherstellen ersetzt die Daten auf diesem Gerät.</p><button class="btn big" data-act="mclose">Fertig</button>';
+ else if(m==='rules')h='<h2>So wird gezählt</h2><ul class="ul"><li>Jede richtige Antwort bringt 10 Punkte.</li><li>In den Auswahl-Modi gibt es bis zu 10 Zusatzpunkte für schnelle Antworten.</li><li>Ab der dritten richtigen Antwort in Folge kommen 5 Punkte Serienbonus dazu.</li><li>Rekorde zählen ab 5 Runden, im Fehler-Üben nicht.</li></ul><button class="btn primary big" data-act="mclose">Verstanden</button>';
+ else h='<h2>Über die Daten</h2><p class="meta">Grundlage ist die ADAC-Liste „Kfz-Kennzeichen“ (Stand Juni 2023), ergänzt um spätere Wiederzulassungen und Änderungen. Die Zuordnungen sind von Hand zusammengestellt und nicht amtlich.</p><ul class="ul">'+CATS.map(c=>'<li><b>'+countCat(c.id)+'</b> '+c.t+'</li>').join('')+'</ul><p class="meta">Einzelne Kürzel stehen für mehrere Orte (zum Beispiel BK, HZ und L). Das zeigt das Lexikon dann an. Rekorde, Fehler und Gesammeltes liegen nur auf diesem Gerät.</p><button class="btn primary big" data-act="mclose">Fertig</button>';
+ return '<div class="scrim"><div class="sheet" role="dialog" aria-modal="true">'+h+'</div></div>';
+}
+
+/* ===== Kennzeichen-Quiz: Steuerung, Ereignisse, Start ===== */
+const view=document.getElementById('view'),navEl=document.getElementById('nav'),overlayEl=document.getElementById('modal');
+let holdAt=0,lastTrigger=null,resetNote='';
+
+/* ===== Spielablauf ===== */
+function startGame(){if(newGame())render(true)}
+function begin(){
+ G.q=makeQ(G.queue[G.i],G.cfg);G.phase='question';G.last=null;
+ G.left=G.cfg.secs*1000;G.lock=performance.now()+400;
+ render(true);
+ startTimer(G.cfg.secs*1000);
+}
+function startTimer(ms){
+ stopTimer();G.left=ms;G.endAt=performance.now()+ms;G.sec=Math.ceil(ms/1000);
+ timer=setInterval(tickTimer,100);
+}
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+function tickTimer(){
+ if(!G||G.phase!=='question'){stopTimer();return}
+ G.left=Math.max(0,G.endAt-performance.now());
+ const sec=Math.ceil(G.left/1000);
+ if(sec!==G.sec){G.sec=sec;if(sec>0&&sec<=3)sfx.tick()}
+ const bar=document.getElementById('tbar'),lab=document.getElementById('tsec'),box=document.getElementById('tmr');
+ if(bar)bar.style.width=(G.left/(G.cfg.secs*1000)*100)+'%';
+ if(lab)lab.textContent=sec;
+ if(box)box.classList.toggle('low',G.left<=3000);
+ if(G.left<=0){stopTimer();onTimeout()}
+}
+function pauseTimer(){if(timer&&G&&G.phase==='question'){G.left=Math.max(0,G.endAt-performance.now());stopTimer();G.paused=true}}
+function resumeTimer(){if(G&&G.paused&&G.phase==='question'){G.paused=false;startTimer(G.left)}}
+function onTimeout(){
+ if(G.cfg.mode==='say'){reveal();return}
+ answer(-1);
+}
+function reveal(){
+ stopTimer();G.phase='reveal';G.lock=performance.now()+400;
+ sfx.tick();render(true);
+}
+function answer(i){
+ if(!G||G.phase!=='question')return;
+ const remain=G.left;stopTimer();
+ const ok=i===G.q.ans,r=award(ok,remain);
+ G.last={ok,pts:r.pts,bonus:r.bonus,to:i<0,pick:i,streak:cur().streak};
+ G.phase='reveal';G.lock=performance.now()+300;
+ if(ok){sfx.good();buzz(30)}else{sfx.bad();buzz([60,40,60])}
+ render(true);
+}
+function judge(ok){
+ if(!G||G.phase!=='reveal'||G.cfg.mode!=='say')return;
+ const r=award(ok,0);
+ G.last={ok,pts:r.pts,bonus:r.bonus,streak:cur().streak};
+ if(ok){sfx.good();buzz(30)}else{sfx.bad();buzz([60,40,60])}
+ toast(ok?'+'+r.pts+' Punkte':'Keine Punkte');
+ advance();
+}
+function advance(){
+ G.i++;
+ if(G.i>=G.total){finish();return}
+ if(G.players.length>1){G.phase='handover';render(true)}else begin();
+}
+function finish(){
+ stopTimer();G.phase='end';
+ recordResults();
+ save();sfx.end();render(true);
+}
+
+/* ===== Blätter ===== */
+function openModal(m){
+ const t=lastTrigger;lastTrigger=null;
+ modalOrigin=null;
+ try{if(t&&t.getBoundingClientRect){const r=t.getBoundingClientRect();modalOrigin={x:r.left+r.width/2,y:r.top+r.height/2}}}catch(e){}
+ if(!modal)pauseTimer();
+ modal=m;renderOverlay();
+}
+function closeModal(){
+ if(!modal)return;
+ modal=null;renderOverlay();resumeTimer();
+}
+function renderOverlay(){
+ overlayEl.innerHTML=overlayHTML();
+ if(!modal)return;
+ try{
+  const el=overlayEl.querySelector?overlayEl.querySelector('.sheet,.menu'):null;
+  if(el&&modalOrigin&&el.offsetWidth!==undefined){
+   el.style.transformOrigin=(modalOrigin.x-el.offsetLeft)+'px '+(modalOrigin.y-el.offsetTop)+'px';
+  }
+  const f=overlayEl.querySelector('#nm,#gn');
+  if(f&&f.focus)f.focus();
+ }catch(e){}
+}
+
+/* ===== Rendern ===== */
+function render(top){
+ clearInterval(demoT);demoT=null;
+ let h;
+ if(!G)h=tab==='play'?viewPlay():tab==='lobby'?viewLobby():tab==='lex'?viewLex():viewSet();
+ else if(G.phase==='handover')h=viewHandover();
+ else if(G.phase==='question')h=viewQuestion();
+ else if(G.phase==='reveal')h=viewReveal();
+ else h=viewResult();
+ view.innerHTML=h;
+ navEl.innerHTML=G?'':navHTML();
+ renderOverlay();
+ skel=false;
+ try{document.body.classList.toggle('ingame',!!G)}catch(e){}
+ fitPlates();glideAll();handoff();
+ if(!G&&tab==='play')startDemo();
+ if(top&&typeof window!=='undefined'&&window.scrollTo)window.scrollTo(0,0);
+}
+function withSwitch(a,v,fn){
+ const sel='.swrow[data-act="'+a+'"]'+(v!=null?'[data-v="'+v+'"]':'');
+ let prev=null;
+ try{const b=$(sel);prev=b?b.getAttribute('aria-checked'):null}catch(e){}
+ fn();
+ try{if(prev!==null)replaySwitch(sel,prev)}catch(e){}
+}
+const locked=()=>G&&performance.now()<G.lock;
+function copyText(t){
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>false);
+ }catch(e){}
+ try{
+  const ta=document.getElementById('bk');
+  if(ta){ta.select();return Promise.resolve(document.execCommand('copy'))}
+ }catch(e){}
+ return Promise.resolve(false);
+}
+
+/* ===== Aktionen ===== */
+function act(a,v){
+ if(modal==='menu'&&a!=='menu'&&a!=='mclose'&&!/sheet$/.test(a))closeModal();
+ switch(a){
+  case 'tab':tab=v;lexN=80;skel=(v==='lex'||(v==='lobby'&&lobTab==='hist'));render(true);break;
+  case 'lobtab':lobTab=v;skel=(v==='hist');render();break;
+  case 'menu':if(modal==='menu')closeModal();else openModal('menu');break;
+  case 'addsheet':openModal('add');break;
+  case 'groupsheet':openModal('group');break;
+  case 'backupsheet':openModal('backup');break;
+  case 'aboutsheet':openModal('about');break;
+  case 'rulessheet':openModal('rules');break;
+  case 'mclose':closeModal();break;
+  case 'quit':openModal('quit');break;
+  case 'quitgo':stopTimer();G=null;modal=null;resumeTimer();render(true);break;
+  case 'theme':if(THEMES.includes(v)){S.theme=v;save();applyTheme();render()}break;
+  case 'accent':if(ACCENTS[v]){S.accent=v;save();applyTheme();render()}break;
+  case 'glow':withSwitch(a,v,()=>{S.glow=!S.glow;save();applyTheme();render()});break;
+  case 'tsound':withSwitch(a,v,()=>{S.sound=!S.sound;save();render();if(S.sound)sfx.good()});break;
+  case 'tvibe':withSwitch(a,v,()=>{S.vibe=!S.vibe;save();render();buzz(25)});break;
+  case 'rmiss':S.miss={};save();toast('Gemerkte Fehler gelöscht');render();break;
+  case 'rrec':S.scores=[];save();toast('Rekorde und Verlauf gelöscht');render();break;
+  case 'rcoll':S.coll={};save();toast('Gesammelte Kürzel gelöscht');render();break;
+  case 'addp':{
+   const el=$('#nm'),name=el?el.value:'';
+   if(S.players.length>=MAXP){toast('Mehr als '+MAXP+' Spieler sind nicht möglich');break}
+   if(addPlayer(name)){closeModal();render();toast('Spieler hinzugefügt')}
+   else{toast('Bitte einen Namen eingeben');if(el&&el.focus)el.focus()}
+   break;
+  }
+  case 'delp':{
+   const i=Number(v),n=S.players[i];
+   if(n===undefined)break;
+   S.players.splice(i,1);save();render();
+   toast('Spieler gelöscht','Rückgängig',()=>{S.players.splice(Math.min(i,S.players.length),0,n);save();render()});
+   break;
+  }
+  case 'saveg':{
+   const el=$('#gn');
+   if(saveGroup(el&&el.value)){closeModal();lobTab='groups';render();toast('Gruppe gespeichert')}
+   else toast('Bitte einen Namen eingeben');
+   break;
+  }
+  case 'loadg':if(loadGroup(v)){render();toast('Gruppe geladen')}break;
+  case 'delg':{
+   const i=S.groups.findIndex(g=>g.id===v);
+   if(i<0)break;
+   const g=S.groups.splice(i,1)[0];save();render();
+   toast('Gruppe gelöscht','Rückgängig',()=>{S.groups.splice(Math.min(i,S.groups.length),0,g);save();render()});
+   break;
+  }
+  case 'mode':if(MODES.some(m=>m.id===v)){S.cfg.mode=v;save();render()}break;
+  case 'diff':if(DIFFS.some(d=>d.id===v)&&!S.cfg.practice){S.cfg.diff=v;save();render()}break;
+  case 'cat':{
+   if(S.cfg.practice||!CAT_IDS.includes(v))break;
+   const eff=activeCats(S.cfg),on=eff.includes(v);
+   if(on&&eff.length<=1){toast('Mindestens eine Kategorie muss aktiv bleiben');break}
+   if(S.cfg.diff==='easy'&&v!=='s'&&v!=='i')break;
+   withSwitch(a,v,()=>{
+    const c=S.cfg.cats.filter(x=>x!==v);
+    if(!on)c.push(v);
+    S.cfg.cats=c.length?c:['s'];
+    save();render();
+   });
+   break;
+  }
+  case 'rounds':S.cfg.rounds=Math.min(30,Math.max(1,S.cfg.rounds+Number(v)));save();render();break;
+  case 'secs':if(SECS.includes(Number(v))){S.cfg.secs=Number(v);save();render()}break;
+  case 'reg':{if(LAND[v]&&!S.cfg.practice){const r=S.cfg.regions,i=r.indexOf(v);if(i<0)r.push(v);else r.splice(i,1);save();render()}break}
+  case 'practice':withSwitch(a,v,()=>{S.cfg.practice=!S.cfg.practice;save();render()});break;
+  case 'start':case 'startui':startGame();break;
+  case 'go':if(G&&G.phase==='handover')begin();break;
+  case 'reveal':if(G&&G.phase==='question'&&G.cfg.mode==='say'&&!locked())reveal();break;
+  case 'pick':if(G&&G.phase==='question'&&G.cfg.mode!=='say'&&!locked())answer(Number(v));break;
+  case 'ok':if(!locked())judge(true);break;
+  case 'no':if(!locked())judge(false);break;
+  case 'next':if(G&&G.phase==='reveal'&&G.cfg.mode!=='say'&&!locked())advance();break;
+  case 'again':startGame();break;
+  case 'home':G=null;render(true);break;
+  case 'heart':{const on=toggleColl(v);setHeart(v,on);if(on){sfx.pop();buzz(15)}break}
+  case 'lexcat':if(v==='all'||v==='coll'||CAT_IDS.includes(v)){lexCat=v;lexN=80;render()}break;
+  case 'lexsearch':lexSearchToggle();break;
+  case 'lexmore':lexN+=120;updLex();break;
+  case 'smode':if(MODES.some(m=>m.id===v)){scoreMode=v;render()}break;
+  case 'share':{
+   const url=(typeof location!=='undefined'?String(location.href):'').split('#')[0];
+   try{
+    if(navigator.share){navigator.share({title:'Kennzeichen-Quiz',text:'Kennst du alle deutschen Kennzeichen? Probier das Quiz aus.',url}).catch(()=>{});break}
+   }catch(e){}
+   copyText(url).then(ok=>toast(ok?'Link kopiert':'Teilen wird hier nicht unterstützt'));
+   break;
+  }
+  case 'copybk':{const el=$('#bk');copyText(el?el.value:backupJSON()).then(ok=>toast(ok?'Sicherung kopiert':'Kopieren nicht möglich, bitte Text markieren'));break}
+  case 'filebk':if(typeof saveFile==='function')saveFile(backupJSON());break;
+  case 'restore':{
+   const el=$('#bk'),r=restoreJSON(el?el.value:'');
+   if(r.ok){closeModal();applyTheme();render(true)}
+   toast(r.msg);
+   break;
+  }
+ }
+}
+
+/* ===== Ereignisse ===== */
+function onKey(e){
+ const t=e.target;
+ if(e.key==='Escape'){
+  if(modal){closeModal();return}
+  if(t&&t.id==='lq'){lexSearchToggle(false);return}
+ }
+ if(t&&t.dataset&&t.dataset.hold&&(e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();holdStart(t);return}
+ if(modal)return;
+ if(t&&/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(t.tagName||''))return;
+ if(!G)return;
+ const go=e.key==='Enter'||e.key===' ';
+ if(G.phase==='question'){
+  if(G.cfg.mode!=='say'&&/^[1-4]$/.test(e.key))act('pick',Number(e.key)-1);
+  else if(G.cfg.mode==='say'&&go){e.preventDefault();act('reveal')}
+ }else if(G.phase==='handover'&&go){e.preventDefault();act('go')}
+ else if(G.phase==='reveal'&&G.cfg.mode!=='say'&&go){e.preventDefault();act('next')}
+}
+function onClick(e){
+ const t=e.target;
+ if(t&&t.classList&&t.classList.contains('scrim')){closeModal();return}
+ const b=t&&t.closest?t.closest('[data-act],[data-hold]'):null;
+ if(!b||b.disabled)return;
+ if(b.dataset.hold){
+  if(performance.now()-holdAt>500)toast('Zum Bestätigen gedrückt halten');
+  return;
+ }
+ lastTrigger=b;
+ if(b.dataset.act==='startui'){progressGo(b,()=>{lastTrigger=null;act('start')});return}
+ act(b.dataset.act,b.dataset.v);
+ lastTrigger=null;
+}
+[view,navEl,overlayEl,document.getElementById('toasts')].forEach(el=>{if(el&&el.addEventListener)el.addEventListener('click',onClick)});
+view.addEventListener('input',e=>{if(e.target.id==='lq'){lexQ=e.target.value;lexN=80;updLex()}});
+view.addEventListener('change',e=>{if(e.target.id==='ll'){lexLand=e.target.value;lexN=80;updLex()}});
+view.addEventListener('focusout',e=>{if(e.target.id==='lq'&&!lexQ){lexOpen=false;const b=$('.searchx');if(b)b.dataset.open='0'}});
+view.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lq'){e.preventDefault();e.target.blur()}});
+overlayEl.addEventListener('keydown',e=>{
+ if(e.key!=='Enter')return;
+ if(e.target.id==='nm'){e.preventDefault();act('addp')}
+ else if(e.target.id==='gn'){e.preventDefault();act('saveg')}
+});
+view.addEventListener('toggle',e=>{if(e.target&&e.target.id==='regs')regOpen=e.target.open},true);
+document.addEventListener('keydown',onKey);
+document.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')holdCancel()});
+document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest?e.target.closest('[data-hold]'):null;if(b&&(e.button===undefined||e.button===0))holdStart(b)},{passive:true});
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,holdCancel,true));
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('blur',holdCancel);
+document.addEventListener('contextmenu',e=>{if(e.target&&e.target.closest&&e.target.closest('[data-hold]'))e.preventDefault()});
+document.addEventListener('pointermove',e=>{magnetMove(e);tiltMove(e)},{passive:true});
+document.addEventListener('pointerout',magnetLeave,{passive:true});
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',()=>{fitPlates();glideAll()});
+if(typeof document!=='undefined'&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitPlates();glideAll()});
+try{
+ const mq=window.matchMedia('(prefers-color-scheme: dark)');
+ const onMq=()=>{if(S.theme==='auto')applyTheme()};
+ if(mq.addEventListener)mq.addEventListener('change',onMq);
+}catch(e){}
+
+/* ===== Start und Hot-Reload ===== */
+const hot=typeof window!=='undefined'&&window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({G:G&&G.phase!=='end'?G:null,tab,lobTab}));
+function boot(d){
+ applyTheme();
+ if(d&&d.G&&d.G.queue){G=d.G;G.paused=false;G.phase='handover';G.lock=0}
+ if(d&&d.tab&&['play','lobby','lex','set'].includes(d.tab))tab=d.tab;
+ if(d&&d.lobTab&&['players','groups','hist'].includes(d.lobTab))lobTab=d.lobTab;
+ render();
+}
+if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
+if(typeof window!=='undefined'&&window.__KQ_TEST)window.__kq={S,G:()=>G,DB,MAP,CATS,CAT_IDS,act,poolFor,makeQ,addPlayer,startGame,begin,answer,judge,advance,ranking,lexFiltered,plate,miniPlate,info,LAND,grp,effDiff,activeCats,catCount,randRest,view,navEl,overlayEl,modalEl:overlayEl,tab:()=>tab,lobTab:()=>lobTab,modal:()=>modal,stopTimer,render,viewPlay,viewLobby,viewLex,viewSet,sanitize,restoreJSON,backupJSON,toggleColl,collCount,saveGroup,loadGroup,histHTML,lexList,setLex:o=>{if('q'in o)lexQ=o.q;if('cat'in o)lexCat=o.cat;if('land'in o)lexLand=o.land},catOf,kindTag,where,KEY};
+
+</script>
+</body>
+</html>
